@@ -19,16 +19,16 @@ TARGET  := $(BIN_DIR)/$(TARGET_NAME)
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	$(CXX) -o $@ $^ $(CXXFLAGS)
+	$(CXX) -o $@ $^ $(LDFLAGS)
 
 $(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BIN_DIR)
-	$(CXX) -o $@ -c $< $(CXXFLAGS) $(DEPFLAGS)
+	$(CXX) -o $@ -c $< $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS)
 
 $(BIN_DIR):
 	mkdir -p $@
 
 run: $(TARGET)
-	cd $(BIN_DIR) && ./lh
+	cd $(BIN_DIR) && ./$(TARGET_NAME)
 
 clean:
 	rm -rf -- $(BIN_DIR)
