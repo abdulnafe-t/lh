@@ -17,10 +17,10 @@ TARGET  := $(BIN_DIR)/$(TARGET_NAME)
 .PHONY: run clean
 
 $(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+	$(CXX) -o $@ $^ $(CXXFLAGS)
 
 $(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BIN_DIR)
-	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -o $@ -c $<
+	$(CXX) -o $@ -c $< $(CXXFLAGS) $(DEPFLAGS)
 
 $(BIN_DIR):
 	mkdir -p $@
