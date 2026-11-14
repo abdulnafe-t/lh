@@ -14,7 +14,9 @@ OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%.o,$(SOURCES))
 DEPS    := $(OBJECTS:.o=.d)
 TARGET  := $(BIN_DIR)/$(TARGET_NAME)
 
-.PHONY: run clean
+.PHONY: all run clean
+
+all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
 	$(CXX) -o $@ $^ $(CXXFLAGS)
