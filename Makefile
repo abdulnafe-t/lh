@@ -1,15 +1,18 @@
-CXX = g++
+CXX ?= g++
 
-CXXFLAGS = -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Weffc++ -Wextra -Wconversion -Wsign-conversion -Wnrvo -O2 -Wno-braced-scalar-init -g
-DEPFLAGS = -MMD -MP
+CXXFLAGS ?= -O0 -g
+CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Weffc++ -Wextra -Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
 
-SRC_DIR = ./src
-SOURCES = $(wildcard $(SRC_DIR)/*.cpp)
+DEPFLAGS := -MMD -MP
 
-BIN_DIR = ./bin
-OBJECTS = $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%.o,$(SOURCES))
+SRC_DIR     := src
+BIN_DIR     := bin
+TARGET_NAME := lh
+
+SOURCES := $(wildcard $(SRC_DIR)/*.cpp)
+OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%.o,$(SOURCES))
 DEPS    := $(OBJECTS:.o=.d)
-TARGET = $(BIN_DIR)/lh
+TARGET  := $(BIN_DIR)/$(TARGET_NAME)
 
 .PHONY: run clean
 
@@ -20,12 +23,12 @@ $(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -o $@ -c $<
 
 $(BIN_DIR):
-	mkdir -p $(BIN_DIR)
+	mkdir -p $@
 
 run: $(TARGET)
 	cd $(BIN_DIR) && ./lh
 
 clean:
-	rm -rf $(BIN_DIR)
+	rm -rf -- $(BIN_DIR)
 
 -include $(DEPS)
