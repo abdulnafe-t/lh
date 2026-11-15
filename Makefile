@@ -10,7 +10,7 @@ SRC_DIR     := src
 BIN_DIR     := bin
 TARGET_NAME := lh
 
-SOURCES := $(wildcard $(SRC_DIR)/*.cpp)
+SOURCES := $(shell find $(SRC_DIR) -name "*.cpp" -not -path "./third/party/*")
 OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%.o,$(SOURCES))
 DEPS    := $(OBJECTS:.o=.d)
 TARGET  := $(BIN_DIR)/$(TARGET_NAME)
@@ -22,14 +22,12 @@ all: $(TARGET)
 $(TARGET): $(OBJECTS)
 	$(CXX) -o $@ $^ $(LDFLAGS)
 
-$(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BIN_DIR)
+$(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp
+	mkdir -p $(dir $@)
 	$(CXX) -o $@ -c $< $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS)
 
-$(BIN_DIR):
-	mkdir -p $@
-
 run: $(TARGET)
-	cd $(BIN_DIR) && ./$(TARGET_NAME)
+	cd $(dir $^) && ./$(TARGET_NAME)
 
 clean:
 	rm -rf -- $(BIN_DIR)
