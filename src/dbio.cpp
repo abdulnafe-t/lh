@@ -15,3 +15,16 @@ std::string DB_IO::read_random_line() const {
 std::vector<std::string> DB_IO::read_all() const {
       return lines;
 }
+
+void DB_IO::add_entry(const std::string& new_entry) {
+      if (new_entry.find_first_not_of(" \t\r\n") == std::string::npos) {
+            throw std::invalid_argument {"DB_IO::add_entry: Can’t add empty entries."};
+      }
+
+      auto out {std::ofstream {db_path, std::ios::app}};
+      out << new_entry;
+      if (new_entry.back() != '\n') {
+            out << '\n';
+      }
+      lines.push_back(new_entry);
+}
