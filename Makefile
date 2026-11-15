@@ -8,6 +8,8 @@ DEPFLAGS := -MMD -MP
 
 SRC_DIR     := src
 BIN_DIR     := bin
+TEST_DIR    := tests
+
 TARGET_NAME := lh
 
 SOURCES := $(shell find $(SRC_DIR) -name "*.cpp" -not -path "./third/party/*")
@@ -33,3 +35,4 @@ clean:
 	rm -rf -- $(BIN_DIR)
 
 -include $(DEPS)
+-include $(TEST_DIR)/tests.mk
