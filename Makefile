@@ -1,4 +1,4 @@
-CXX ?= g++
+CXX := clang++
 
 CXXFLAGS ?= -O0 -g
 CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion	\
