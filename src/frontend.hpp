@@ -2,7 +2,7 @@
 
 #include "results.hpp"
 
-#include <string_view>
+#include <string>
 
 class Frontend {
 public:
