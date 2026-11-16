@@ -39,6 +39,10 @@ std::vector<std::string> Backend::split_line(std::string        line,
             line = line.substr(pos + delimiter.length());
       }
 
+      if (line.begin() < line.end()) {
+            fields.push_back(line);
+      }
+
       return fields;
 }
 
