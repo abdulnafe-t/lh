@@ -56,7 +56,7 @@ std::string_view Backend::new_question() {
       }
 
       auto chosen_field {
-      1 + (static_cast<size_t>(std::rand()) % last_fetched_fields.size())};
+      1 + (static_cast<size_t>(std::rand()) % (last_fetched_fields.size() - 1))};
 
       correction = last_fetched_fields[chosen_field];
 
