@@ -1,5 +1,7 @@
 #include "dbio.hpp"
 
+#include <fstream>
+
 DB_IO::DB_IO(std::string path)
   : db_path {std::move(path)} {
       auto in {std::ifstream {db_path}};
