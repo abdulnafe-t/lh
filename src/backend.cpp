@@ -14,9 +14,9 @@ using namespace std::string_literals;
 Results Backend::test_answer(const std::string& ans) {
       auto is_right {
       std::ranges::contains(
-      real_answer | std::ranges::views::split(',') | std::views::transform([](auto field) {
-            return std::string_view(field);
-      }),
+      real_answer
+      | std::ranges::views::split(',')
+      | std::views::transform([](auto field) { return std::string_view(field); }),
       ans),
       };
 
