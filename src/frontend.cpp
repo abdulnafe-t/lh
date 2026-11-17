@@ -8,9 +8,9 @@
 using namespace std::string_literals;
 
 void Frontend::print_result(Results res) {
-      if (!res.good_answer) {
+      if (!res.is_good_answer) {
             std::cout << std::format(Results::wrong_answer_format,
-                                     res.correction.value());
+                                     res.real_answer.value());
       } else {
             std::cout << Results::good_answer_format;
       }

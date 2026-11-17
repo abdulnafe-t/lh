@@ -14,17 +14,17 @@ using namespace std::string_literals;
 Results Backend::test_answer(const std::string& ans) {
       auto is_right {
       std::ranges::contains(
-      correction | std::ranges::views::split(',') | std::views::transform([](auto field) {
+      real_answer | std::ranges::views::split(',') | std::views::transform([](auto field) {
             return std::string_view(field);
       }),
       ans),
       };
 
       if (is_right) {
-            return {.good_answer = is_right, .correction = {}};
+            return {.is_good_answer = is_right, .real_answer = {}};
       }
 
-      return {.good_answer = false, .correction = correction};
+      return {.is_good_answer = false, .real_answer = real_answer};
 }
 
 std::vector<std::string> Backend::split_line(std::string        line,
@@ -58,7 +58,7 @@ std::string_view Backend::new_question() {
       auto chosen_field {
       1 + (static_cast<size_t>(std::rand()) % (last_fetched_fields.size() - 1))};
 
-      correction = last_fetched_fields[chosen_field];
+      real_answer = last_fetched_fields[chosen_field];
 
       return last_fetched_fields[0];
 }

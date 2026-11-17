@@ -12,7 +12,7 @@ private:
       DB_IO db;
 
       std::vector<std::string> last_fetched_fields;
-      std::string              correction;
+      std::string              real_answer;
 
       static std::vector<std::string> split_line(std::string        line,
                                                  const std::string& delimiter = " ");
