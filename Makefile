@@ -1,6 +1,6 @@
 CXX := clang++
 
-CXXFLAGS ?= -O0 -g
+CXXFLAGS ?= -O0 -ggdb3
 CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion	\
 -Wsign-conversion -Wnrvo -Wno-braced-scalar-init -fdiagnostics-color=always
 
