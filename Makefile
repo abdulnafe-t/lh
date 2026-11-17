@@ -1,7 +1,7 @@
 CXX ?= g++
 
 CXXFLAGS ?= -O0 -g
-CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Weffc++ -Wextra -Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
+CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
 
 DEPFLAGS := -MMD -MP
 
