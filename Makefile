@@ -59,7 +59,7 @@ endif
 ################################################################# Recipes #################################################################
 ###########################################################################################################################################
 
-.PHONY: all run clean debug release
+.PHONY: all run clean distclean debug release
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
@@ -114,5 +114,11 @@ clean:
 			printf '  %-10s %s\n' RM "$$f"; \
 		fi;                                     \
 	done
+
+distclean:
+	@$(RM) -r -- $(BIN_DIR)
+	@printf '  %-10s %s\n' RM "$(BIN_DIR)"
+	@$(RM) -r -- $(DEB_DIR)
+	@printf '  %-10s %s\n' RM "$(DEB_DIR)"
 
 -include $(REL_DEPS) $(DEB_DEPS)
