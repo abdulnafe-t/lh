@@ -10,9 +10,8 @@
 using namespace std::string_literals;
 
 void Frontend::print_result(Results res) {
-      if (!res.is_good_answer) {
-            std::cout << std::format(Results::wrong_answer_format,
-                                     res.real_answer.value());
+      if (!res.is_good_answer()) {
+            std::cout << std::format(Results::wrong_answer_format, res.get_real_answer());
       } else {
             std::cout << Results::good_answer_format;
       }

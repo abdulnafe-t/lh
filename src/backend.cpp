@@ -22,10 +22,10 @@ Results Backend::test_answer(const std::string& ans) {
       };
 
       if (is_right) {
-            return {.is_good_answer = is_right, .real_answer = {}};
+            return {{}, is_right};
       }
 
-      return {.is_good_answer = false, .real_answer = real_answer};
+      return {{}, is_right};
 }
 
 std::vector<std::string> Backend::split_line(std::string        line,
