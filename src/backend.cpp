@@ -1,5 +1,6 @@
 #include "backend.hpp"
 
+#include "prompt.hpp"
 #include "results.hpp"
 
 #include <algorithm>
@@ -46,7 +47,7 @@ std::vector<std::string> Backend::split_line(std::string        line,
       return fields;
 }
 
-std::string_view Backend::new_question() {
+Prompt Backend::new_question() {
 
       last_fetched_fields = split_line(db.read_random_line());
 
@@ -60,5 +61,9 @@ std::string_view Backend::new_question() {
 
       real_answer = last_fetched_fields[chosen_field];
 
-      return last_fetched_fields[0];
+      field_format[0] = last_fetched_fields[0];
+
+      Prompt::next_question = chosen_field;
+
+      return {&field_format};
 }

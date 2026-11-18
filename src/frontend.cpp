@@ -1,5 +1,7 @@
 #include "frontend.hpp"
 
+#include "prompt.hpp"
+
 #include <format>
 #include <iostream>
 #include <string>
@@ -16,8 +18,11 @@ void Frontend::print_result(Results res) {
       }
 }
 
-std::string Frontend::get_input(std::string_view prompt) {
-      std::cout << prompt;
+std::string Frontend::get_input(Prompt prompt) {
+
+      std::cout << (*prompt.successive_questions)[0] << '\n';
+      std::cout << (*prompt.successive_questions)[Prompt::next_question] << '\n';
+
       auto user_input {""s};
 
       std::cin >> user_input;

@@ -1,10 +1,10 @@
 #pragma once
 
 #include "dbio.hpp"
+#include "prompt.hpp"
 #include "results.hpp"
 
 #include <string>
-#include <string_view>
 #include <vector>
 
 class Backend {
@@ -27,5 +27,5 @@ public:
       size_t  score {0};
       Results test_answer(const std::string& ans);
 
-      std::string_view new_question();
+      Prompt new_question();
 };
