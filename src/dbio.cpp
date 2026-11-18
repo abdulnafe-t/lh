@@ -1,6 +1,7 @@
 #include "dbio.hpp"
 
 #include <fstream>
+#include <stdexcept>
 
 DB_IO::DB_IO(std::string path)
   : db_path {std::move(path)} {
@@ -10,7 +11,10 @@ DB_IO::DB_IO(std::string path)
 }
 
 std::string DB_IO::read_random_line() const {
-      if (lines.empty()) return {};
+      if (lines.empty()) {
+            throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
+      };
+
       return lines[static_cast<std::size_t>(std::rand()) % lines.size()];
 }
 
@@ -29,4 +33,12 @@ void DB_IO::add_entry(const std::string& new_entry) {
             out << '\n';
       }
       lines.push_back(new_entry);
+}
+
+std::string DB_IO::read_first_line() const {
+      if (lines.empty()) {
+            throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
+      };
+
+      return lines[0];
 }

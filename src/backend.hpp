@@ -11,6 +11,7 @@ class Backend {
 private:
       DB_IO db;
 
+      std::vector<std::string> field_format;
       std::vector<std::string> last_fetched_fields;
       std::string              real_answer;
 
@@ -18,8 +19,10 @@ private:
                                                  const std::string& delimiter = " ");
 
 public:
-      Backend(const std::string& path)
-        : db {path} {}
+      explicit Backend(const std::string& path)
+        : db {path} {
+            field_format = split_line(db.read_first_line());
+      }
 
       size_t  score {0};
       Results test_answer(const std::string& ans);
