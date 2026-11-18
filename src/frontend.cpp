@@ -4,27 +4,35 @@
 
 #include <format>
 #include <iostream>
+#include <optional>
+#include <print>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
 using namespace std::string_literals;
 
-void Frontend::print_result(Results res) {
+void Frontend::print_result(const Results& res) {
       if (!res.is_good_answer()) {
-            std::cout << std::format(Results::wrong_answer_format, res.get_real_answer());
+            std::println(Results::wrong_answer_format, res.get_real_answer());
       } else {
             std::cout << Results::good_answer_format;
       }
 }
 
-std::string Frontend::get_input(Prompt prompt) {
+std::optional<std::string> Frontend::get_input(const Prompt& prompt) {
 
-      std::cout << (*prompt.successive_questions)[0] << '\n';
-      std::cout << (*prompt.successive_questions)[Prompt::next_question] << '\n';
+      std::println(Prompt::first_prompt_format, prompt.get_word());
+
+      auto next_question {prompt.get_next_question()};
+
+      if (!next_question) {
+            std::println(between_questions_mssage);
+            return {};
+      }
+      std::println(Prompt::successive_question_format, next_question.value());
 
       auto user_input {""s};
-
       std::cin >> user_input;
-
       return user_input;
 }

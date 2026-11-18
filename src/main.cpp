@@ -7,11 +7,15 @@ int main() {
 
       for (auto i = 0; i < 10; i++) {
 
-            auto question   = back.new_question();
-            auto user_input = Frontend::get_input(question);
+            auto prompt {back.new_question()};
+            auto user_input {Frontend::get_input(prompt)};
 
-            Frontend::print_result(back.test_answer(user_input));
+            while (user_input) {
+
+                  auto res {prompt.test_answer(user_input.value())};
+                  Frontend::print_result(res);
+                  user_input = Frontend::get_input(prompt);
+            }
       }
-
       return 0;
 }
