@@ -1,38 +1,109 @@
-CXX := clang++
-
-CXXFLAGS ?= -O0 -ggdb3
-CXXFLAGS += -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion	\
--Wsign-conversion -Wnrvo -Wno-braced-scalar-init -fdiagnostics-color=always
-
-DEPFLAGS := -MMD -MP
-
-SRC_DIR     := src
-BIN_DIR     := bin
-TEST_DIR    := tests
+###########################################################################################################################################
+################################################################ Variables ################################################################
+###########################################################################################################################################
 
 TARGET_NAME := lh
 
-SOURCES := $(shell find $(SRC_DIR) -name "*.cpp" -not -path "./third/party/*")
-OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(BIN_DIR)/%.o,$(SOURCES))
-DEPS    := $(OBJECTS:.o=.d)
-TARGET  := $(BIN_DIR)/$(TARGET_NAME)
+#####################################################
+################# Compiler settings #################
+#####################################################
 
-.PHONY: all run clean
+CXX := clang++
 
-all: $(TARGET)
+REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
+DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
+BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion	\
+-Wsign-conversion -Wnrvo -Wno-braced-scalar-init -fdiagnostics-color=auto
 
-$(TARGET): $(OBJECTS)
-	$(CXX) -o $@ $^ $(LDFLAGS)
+DEP_FLAGS := -MMD -MP
 
-$(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp
-	mkdir -p $(dir $@)
-	$(CXX) -o $@ -c $< $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS)
+REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
+DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-run: $(TARGET)
+#####################################################
+################ Files & directories ################
+#####################################################
+
+SRC_DIR  := src/
+BIN_DIR  := bin/
+DEB_DIR  := debug/
+TEST_DIR := tests/
+
+SOURCES := $(shell find $(SRC_DIR) -name "*.cpp")
+
+REL_TARGET  := $(addprefix $(BIN_DIR),$(TARGET_NAME))
+REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(BIN_DIR)%.o,$(SOURCES))
+REL_DEPS    := $(REL_OBJECTS:.o=.d)
+
+DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
+DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
+DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
+
+#####################################################
+################### Make settings ###################
+#####################################################
+
+MAKEFLAGS := --jobs=$(shell nproc)
+
+ifeq (,$(filter run,$(MAKECMDGOALS)))
+MAKEFLAGS += --output-sync=target
+else
+MAKEFLAGS += --output-sync=none
+endif
+
+###########################################################################################################################################
+################################################################# Recipes #################################################################
+###########################################################################################################################################
+
+.PHONY: all run clean debug release
+.DELETE_ON_ERROR:
+.SECONDEXPANSION:
+
+all: release
+
+###############################################
+################ Release build ################
+###############################################
+
+release: $(REL_TARGET)
+
+$(REL_TARGET): $(REL_OBJECTS)
+	@$(CXX) $(REL_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	@printf '  %-10s %s\n' CXX "$@"
+
+$(BIN_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
+	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(REL_FLAGS) $(DEP_FLAGS)
+	@printf '  %-10s %s\n' CXX "$@"
+
+###############################################
+################# Debug build #################
+###############################################
+
+debug: $(DEB_TARGET)
+
+$(DEB_TARGET): $(DEB_OBJECTS)
+	@$(CXX) $(DEB_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+	@printf '  %-10s %s\n' CXX "$@"
+
+$(DEB_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
+	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(DEB_FLAGS) $(DEP_FLAGS)
+	@printf '  %-10s %s\n' CXX "$@"
+
+###############################################
+################# Directories #################
+###############################################
+
+%/:
+	@mkdir -p "$@" && printf '  %-10s %s\n' MKDIR "$@"
+
+###############################################
+#################### Other ####################
+###############################################
+
+run: $(REL_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
 
 clean:
-	rm -rf -- $(BIN_DIR)
+	rm -rf -- $(BIN_DIR) $(DEB_DIR)
 
--include $(DEPS)
--include $(TEST_DIR)/tests.mk
+-include $(REL_DEPS) $(DEB_DEPS)
