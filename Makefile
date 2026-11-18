@@ -39,6 +39,10 @@ DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
 DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
+CLEAN_FILES := $(REL_TARGET) $(DEB_TARGET)   \
+               $(REL_OBJECTS) $(DEB_OBJECTS) \
+               $(REL_DEPS) $(DEB_DEPS)
+
 #####################################################
 ################### Make settings ###################
 #####################################################
@@ -104,6 +108,11 @@ run: $(REL_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
 
 clean:
-	rm -rf -- $(BIN_DIR) $(DEB_DIR)
+	@set -eu; for f in $(CLEAN_FILES); do           \
+		if [ -e "$$f" ]; then                   \
+			$(RM) -- "$$f";                 \
+			printf '  %-10s %s\n' RM "$$f"; \
+		fi;                                     \
+	done
 
 -include $(REL_DEPS) $(DEB_DEPS)
