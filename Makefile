@@ -14,7 +14,7 @@ BASE_CXXFLAGS ?= -std=c++23 -fdiagnostics-color=auto -pedantic-errors -Werror  \
 -Wshadow -Wall -Wextra -Wconversion -Wsign-conversion -Wnrvo                   \
 -Wno-braced-scalar-init
 
-DEP_FLAGS := -MMD -MP
+DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
@@ -61,6 +61,12 @@ endif
 
 all: release
 
+# --- Canned recipes -----------------------------------------------------------
+
+define POSTCOMPILE =
+mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
+endef
+
 # --- Release build ------------------------------------------------------------
 
 release: $(REL_TARGET)
@@ -69,9 +75,12 @@ $(REL_TARGET): $(REL_OBJECTS)
 	@$(CXX) $(REL_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 	@printf '  %-10s %s\n' CXX "$@"
 
-$(BIN_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
+$(BIN_DIR)%.o: $(SRC_DIR)%.cpp $(BIN_DIR)%.d Makefile | $$(dir $$@)
 	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(REL_FLAGS) $(DEP_FLAGS)
 	@printf '  %-10s %s\n' CXX "$@"
+	@$(POSTCOMPILE)
+
+$(REL_DEPS):
 
 # --- Debug build --------------------------------------------------------------
 
@@ -81,9 +90,12 @@ $(DEB_TARGET): $(DEB_OBJECTS)
 	@$(CXX) $(DEB_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 	@printf '  %-10s %s\n' CXX "$@"
 
-$(DEB_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
+$(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
 	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(DEB_FLAGS) $(DEP_FLAGS)
 	@printf '  %-10s %s\n' CXX "$@"
+	@$(POSTCOMPILE)
+
+$(DEB_DEPS):
 
 # --- Directories --------------------------------------------------------------
 
@@ -116,4 +128,4 @@ distclean:
 	@$(RM) -r -- $(DEB_DIR)
 	@printf '  %-10s %s\n' RM "$(DEB_DIR)"
 
--include $(REL_DEPS) $(DEB_DEPS)
+include $(REL_DEPS) $(DEB_DEPS)
