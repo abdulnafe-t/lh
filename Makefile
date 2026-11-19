@@ -39,6 +39,12 @@ CLEAN_FILES := $(REL_TARGET) $(DEB_TARGET)   \
                $(REL_OBJECTS) $(DEB_OBJECTS) \
                $(REL_DEPS) $(DEB_DEPS)
 
+ifeq (,$(filter debug,$(MAKECMDGOALS)))
+RUN_TARGET := $(REL_TARGET)
+else
+RUN_TARGET := $(DEB_TARGET)
+endif
+
 # --- Make settings ----------------------------------------------------------------------
 
 MAKEFLAGS := --jobs=$(shell nproc)
@@ -53,8 +59,8 @@ endif
 # === Recipes
 # ========================================================================================
 
-
 .PHONY: all run clean distclean debug release
+
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
@@ -91,7 +97,7 @@ $(DEB_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
 
 # --- Other ------------------------------------------------------------------------------
 
-run: $(REL_TARGET)
+run: $(RUN_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
 
 clean:
