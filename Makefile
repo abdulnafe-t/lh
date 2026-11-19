@@ -40,17 +40,12 @@ CLEAN_FILES := $(REL_TARGET) $(DEB_TARGET)   \
                $(REL_OBJECTS) $(DEB_OBJECTS) \
                $(REL_DEPS) $(DEB_DEPS)
 
-ifeq (,$(filter debug,$(MAKECMDGOALS)))
-RUN_TARGET := $(REL_TARGET)
-else
-RUN_TARGET := $(DEB_TARGET)
-endif
 
 # --- Make settings ------------------------------------------------------------
 
 MAKEFLAGS := --jobs=$(shell nproc)
 
-ifeq (,$(filter run,$(MAKECMDGOALS)))
+ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 else
 MAKEFLAGS += --output-sync=none
@@ -60,7 +55,7 @@ endif
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean distclean debug release
+.PHONY: all run clean distclean debug release run-release run-debug
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
@@ -96,10 +91,17 @@ $(DEB_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
 %/:
 	@mkdir -p "$@" && printf '  %-10s %s\n' MKDIR "$@"
 
-# --- Other --------------------------------------------------------------------
+# --- Run ----------------------------------------------------------------------
 
-run: $(RUN_TARGET)
+run: run-release
+
+run-release: $(REL_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
+
+run-debug: $(DEB_TARGET)
+	cd $(dir $^) && ./$(TARGET_NAME)
+
+# --- Clean --------------------------------------------------------------------
 
 clean:
 	@set -eu; for f in $(CLEAN_FILES); do           \
