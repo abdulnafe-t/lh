@@ -67,17 +67,27 @@ define POSTCOMPILE =
 mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
 endef
 
+define COMPILE =
+$(CXX) -o $@ -c $< $(CPPFLAGS) $(COMPXXFLAGS) $(DEP_FLAGS)
+printf '  %-10s %s\n' CXX "$@"
+endef
+
+define LINK =
+$(CXX) $(COMPXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+printf '  %-10s %s\n' CXX "$@"
+endef
+
 # --- Release build ------------------------------------------------------------
 
 release: $(REL_TARGET)
 
+$(REL_TARGET): COMPXXFLAGS = $(REL_FLAGS)
 $(REL_TARGET): $(REL_OBJECTS)
-	@$(CXX) $(REL_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
-	@printf '  %-10s %s\n' CXX "$@"
+	@$(LINK)
 
+$(BIN_DIR)%.o: COMPXXFLAGS = $(REL_FLAGS)
 $(BIN_DIR)%.o: $(SRC_DIR)%.cpp $(BIN_DIR)%.d Makefile | $$(dir $$@)
-	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(REL_FLAGS) $(DEP_FLAGS)
-	@printf '  %-10s %s\n' CXX "$@"
+	@$(COMPILE)
 	@$(POSTCOMPILE)
 
 $(REL_DEPS):
@@ -86,13 +96,13 @@ $(REL_DEPS):
 
 debug: $(DEB_TARGET)
 
+$(DEB_TARGET): COMPXXFLAGS = $(DEB_FLAGS)
 $(DEB_TARGET): $(DEB_OBJECTS)
-	@$(CXX) $(DEB_FLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
-	@printf '  %-10s %s\n' CXX "$@"
+	@$(LINK)
 
+$(DEB_DIR)%.o: COMPXXFLAGS = $(DEB_FLAGS)
 $(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
-	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(DEB_FLAGS) $(DEP_FLAGS)
-	@printf '  %-10s %s\n' CXX "$@"
+	@$(COMPILE)
 	@$(POSTCOMPILE)
 
 $(DEB_DEPS):
