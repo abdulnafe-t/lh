@@ -17,8 +17,10 @@ public:
       Prompt(const std::vector<std::string>& question_list,
              const std::vector<std::string>& answer_list);
 
-      static constexpr std::string_view first_prompt_format {"\tThe word is: {}"};
-      static constexpr std::string_view successive_question_format {"\tWhat is its {}?"};
+      static constexpr std::string_view first_prompt_format {
+      "\tThe word is: {}"};
+      static constexpr std::string_view successive_question_format {
+      "\tWhat is its {}?"};
 
       std::optional<std::string_view> get_next_question() const;
       std::string_view                get_word() const;

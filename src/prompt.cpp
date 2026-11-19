@@ -26,11 +26,11 @@ std::string_view Prompt::get_word() const {
 
 Results Prompt::test_answer(const std::string& ans) {
       auto is_right {
-      std::ranges::contains(
-      answer_list[last_asked_question]
-      | std::ranges::views::split(',')
-      | std::views::transform([](auto field) { return std::string_view(field); }),
-      ans),
+      std::ranges::contains(answer_list[last_asked_question]
+                            | std::ranges::views::split(',')
+                            | std::views::transform(
+                            [](auto field) { return std::string_view(field); }),
+                            ans),
       };
 
       return {answer_list[last_asked_question], is_right};

@@ -15,7 +15,9 @@ std::string DB_IO::read_random_line() const {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       };
 
-      return lines[1 + (static_cast<std::size_t>(std::rand()) % (lines.size() - 1))];
+      return lines[1
+                   + (static_cast<std::size_t>(std::rand())
+                      % (lines.size() - 1))];
 }
 
 std::vector<std::string> DB_IO::read_all() const {
@@ -24,7 +26,8 @@ std::vector<std::string> DB_IO::read_all() const {
 
 void DB_IO::add_entry(const std::string& new_entry) {
       if (new_entry.find_first_not_of(" \t\r\n") == std::string::npos) {
-            throw std::invalid_argument {"DB_IO::add_entry: Can’t add empty entries."};
+            throw std::invalid_argument {
+            "DB_IO::add_entry: Can’t add empty entries."};
       }
 
       auto out {std::ofstream {db_path, std::ios::app}};

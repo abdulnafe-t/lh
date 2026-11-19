@@ -1,24 +1,25 @@
-# ========================================================================================
+# ==============================================================================
 # === Variables
-# ========================================================================================
+# ==============================================================================
 
 TARGET_NAME := lh
 
-# --- Compiler settings ------------------------------------------------------------------
+# --- Compiler settings --------------------------------------------------------
 
 CXX := clang++
 
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
-BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra -Wconversion \
--Wsign-conversion -Wnrvo -Wno-braced-scalar-init -fdiagnostics-color=auto
+BASE_CXXFLAGS ?= -std=c++23 -fdiagnostics-color=auto -pedantic-errors -Werror  \
+-Wshadow -Wall -Wextra -Wconversion -Wsign-conversion -Wnrvo                   \
+-Wno-braced-scalar-init
 
 DEP_FLAGS := -MMD -MP
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-# --- Files & directories ----------------------------------------------------------------
+# --- Files & directories ------------------------------------------------------
 
 SRC_DIR  := src/
 BIN_DIR  := bin/
@@ -45,7 +46,7 @@ else
 RUN_TARGET := $(DEB_TARGET)
 endif
 
-# --- Make settings ----------------------------------------------------------------------
+# --- Make settings ------------------------------------------------------------
 
 MAKEFLAGS := --jobs=$(shell nproc)
 
@@ -55,9 +56,9 @@ else
 MAKEFLAGS += --output-sync=none
 endif
 
-# ========================================================================================
+# ==============================================================================
 # === Rules
-# ========================================================================================
+# ==============================================================================
 
 .PHONY: all run clean distclean debug release
 
@@ -66,7 +67,7 @@ endif
 
 all: release
 
-# --- Release build ----------------------------------------------------------------------
+# --- Release build ------------------------------------------------------------
 
 release: $(REL_TARGET)
 
@@ -78,7 +79,7 @@ $(BIN_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
 	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(REL_FLAGS) $(DEP_FLAGS)
 	@printf '  %-10s %s\n' CXX "$@"
 
-# --- Debug build ------------------------------------------------------------------------
+# --- Debug build --------------------------------------------------------------
 
 debug: $(DEB_TARGET)
 
@@ -90,12 +91,12 @@ $(DEB_DIR)%.o: $(SRC_DIR)%.cpp Makefile | $$(dir $$@)
 	@$(CXX) -o $@ -c $< $(CPPFLAGS) $(DEB_FLAGS) $(DEP_FLAGS)
 	@printf '  %-10s %s\n' CXX "$@"
 
-# --- Directories ------------------------------------------------------------------------
+# --- Directories --------------------------------------------------------------
 
 %/:
 	@mkdir -p "$@" && printf '  %-10s %s\n' MKDIR "$@"
 
-# --- Other ------------------------------------------------------------------------------
+# --- Other --------------------------------------------------------------------
 
 run: $(RUN_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
