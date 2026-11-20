@@ -36,9 +36,6 @@ DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
 DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
-CLEAN_FILES := $(REL_TARGET) $(DEB_TARGET) \
-               $(BIN_DIR)*.o $(BIN_DIR)*.d \
-               $(DEB_DIR)*.o $(DEB_DIR)*.d
 
 # --- Make settings ------------------------------------------------------------
 
@@ -54,7 +51,7 @@ endif
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean distclean debug release run-release run-debug
+.PHONY: all run clean debug release run-release run-debug
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
@@ -125,14 +122,6 @@ run-debug: $(DEB_TARGET)
 # --- Clean --------------------------------------------------------------------
 
 clean:
-	@set -eu; for f in $(CLEAN_FILES); do           \
-		if [ -e "$$f" ]; then                   \
-			$(RM) -- "$$f";                 \
-			printf '  %-10s %s\n' RM "$$f"; \
-		fi;                                     \
-	done
-
-distclean:
 	@$(RM) -r -- $(BIN_DIR)
 	@printf '  %-10s %s\n' RM "$(BIN_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
