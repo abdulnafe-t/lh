@@ -41,6 +41,10 @@ DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
 DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
+# --- Macros -------------------------------------------------------------------
+
+MESSAGE := printf '%*s%-*s %s\n' 5 '' 10
+
 # --- Make settings ------------------------------------------------------------
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
@@ -66,7 +70,7 @@ all: release
 
 define COMPILE
 $(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
-printf '  %-10s %s\n' CXX "$@"
+$(MESSAGE) CXX "$@"
 endef
 
 define POSTCOMPILE
@@ -75,7 +79,7 @@ endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
-printf '  %-10s %s\n' LD "$@"
+$(MESSAGE) LD "$@"
 endef
 
 # --- Release build ------------------------------------------------------------
@@ -111,7 +115,7 @@ $(DEB_DEPS):
 # --- Directories --------------------------------------------------------------
 
 %/:
-	@mkdir -p "$@" && printf '  %-10s %s\n' MKDIR "$@"
+	@mkdir -p "$@" && $(MESSAGE) MKDIR "$@"
 
 # --- Run ----------------------------------------------------------------------
 
@@ -127,8 +131,8 @@ run-debug: $(DEB_TARGET)
 
 clean:
 	@$(RM) -r -- $(REL_DIR)
-	@printf '  %-10s %s\n' RM "$(REL_DIR)"
+	@$(MESSAGE) RM "$(REL_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
-	@printf '  %-10s %s\n' RM "$(DEB_DIR)"
+	@$(MESSAGE) RM "$(DEB_DIR)"
 
 include $(REL_DEPS) $(DEB_DEPS)
