@@ -64,6 +64,7 @@ endif
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
+## Compile and build this program
 all: release
 
 # --- Canned recipes -----------------------------------------------------------
@@ -84,6 +85,7 @@ endef
 
 # --- Release build ------------------------------------------------------------
 
+## Build in release mode
 release: $(REL_TARGET)
 
 $(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
@@ -99,6 +101,7 @@ $(REL_DEPS):
 
 # --- Debug build --------------------------------------------------------------
 
+## Build in debug mode
 debug: $(DEB_TARGET)
 
 $(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
@@ -119,20 +122,65 @@ $(DEB_DEPS):
 
 # --- Run ----------------------------------------------------------------------
 
+## Equivalent to run-release
 run: run-release
 
+## Run the release build; build it first if necessary
 run-release: $(REL_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
 
+## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
 
 # --- Clean --------------------------------------------------------------------
 
+## Remove the bin and debug directories
 clean:
 	@$(RM) -r -- $(REL_DIR)
 	@$(MESSAGE) RM "$(REL_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
 	@$(MESSAGE) RM "$(DEB_DIR)"
+
+# --- Help ---------------------------------------------------------------------
+
+## Show this help message
+help:
+	@echo "$$(tput bold)Available rules:$$(tput sgr0)"
+	@echo
+	@sed -n -e "/^## / { \
+		h; \
+		s/.*//; \
+		:doc" \
+		-e "H; \
+		n; \
+		s/^## //; \
+		t doc" \
+		-e "s/:.*//; \
+		G; \
+		s/\\n## /---/; \
+		s/\\n/ /g; \
+		p; \
+	}" ${MAKEFILE_LIST} \
+	| LC_ALL='C' sort --ignore-case \
+	| awk -F '---' \
+		-v ncol=$$(tput cols) \
+		-v indent=20 \
+		-v col_on="$$(tput bold)" \
+		-v col_off="$$(tput sgr0)" \
+	'{ \
+		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
+		n = split($$2, words, " "); \
+		line_length = ncol - indent; \
+		for (i = 1; i <= n; i++) { \
+			line_length -= length(words[i]) + 1; \
+			if (line_length <= 0) { \
+				line_length = ncol - indent - length(words[i]) - 1; \
+				printf "\n%*s ", -indent, " "; \
+			} \
+			printf "%s ", words[i]; \
+		} \
+		printf "\n"; \
+	}'
 
 include $(REL_DEPS) $(DEB_DEPS)
