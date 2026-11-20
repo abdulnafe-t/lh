@@ -27,6 +27,7 @@ DEB_DIR  := debug/
 TEST_DIR := tests/
 
 SOURCES := $(shell find $(SRC_DIR) -name "*.cpp")
+SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
 REL_TARGET  := $(addprefix $(BIN_DIR),$(TARGET_NAME))
 REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(BIN_DIR)%.o,$(SOURCES))
@@ -35,7 +36,6 @@ REL_DEPS    := $(REL_OBJECTS:.o=.d)
 DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
 DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
-
 
 # --- Make settings ------------------------------------------------------------
 
@@ -70,7 +70,7 @@ printf '  %-10s %s\n' CXX "$@"
 endef
 
 define LINK =
-$(CXX) $(COMPXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+$(CXX) $(COMPXXFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
 printf '  %-10s %s\n' CXX "$@"
 endef
 
@@ -79,7 +79,7 @@ endef
 release: $(REL_TARGET)
 
 $(REL_TARGET): COMPXXFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS)
+$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS)
 	@$(LINK)
 
 $(BIN_DIR)%.o: COMPXXFLAGS = $(REL_FLAGS)
@@ -94,7 +94,7 @@ $(REL_DEPS):
 debug: $(DEB_TARGET)
 
 $(DEB_TARGET): COMPXXFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS)
+$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS)
 	@$(LINK)
 
 $(DEB_DIR)%.o: COMPXXFLAGS = $(DEB_FLAGS)
