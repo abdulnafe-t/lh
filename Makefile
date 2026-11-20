@@ -8,18 +8,15 @@ TARGET_NAME := lh
 
 CXX := clang++
 
-REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
-DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
 
 ifneq ($(MAKE_TERMERR),)
-COLOR_FLAGS := -fdiagnostics-color=always
-else
-COLOR_FLAGS := -fdiagnostics-color=never
+BASE_CXXFLAGS += -fdiagnostics-color=always
 endif
 
-BASE_CXXFLAGS += $(COLOR_FLAGS)
+REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
+DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
 DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
 
@@ -29,15 +26,15 @@ DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 # --- Files & directories ------------------------------------------------------
 
 SRC_DIR  := src/
-BIN_DIR  := bin/
+REL_DIR  := bin/
 DEB_DIR  := debug/
 TEST_DIR := tests/
 
-SOURCES := $(shell find $(SRC_DIR) -name "*.cpp")
+SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
-REL_TARGET  := $(addprefix $(BIN_DIR),$(TARGET_NAME))
-REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(BIN_DIR)%.o,$(SOURCES))
+REL_TARGET  := $(addprefix $(REL_DIR),$(TARGET_NAME))
+REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(REL_DIR)%.o,$(SOURCES))
 REL_DEPS    := $(REL_OBJECTS:.o=.d)
 
 DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
@@ -50,8 +47,6 @@ MAKEFLAGS := --jobs=$(shell nproc)
 
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
-else
-MAKEFLAGS += --output-sync=none
 endif
 
 # ==============================================================================
@@ -67,30 +62,30 @@ all: release
 
 # --- Canned recipes -----------------------------------------------------------
 
-define POSTCOMPILE =
+define COMPILE
+$(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
+printf '  %-10s %s\n' CXX "$@"
+endef
+
+define POSTCOMPILE
 mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
 endef
 
-define COMPILE =
-$(CXX) -o $@ -c $< $(CPPFLAGS) $(COMPXXFLAGS) $(DEP_FLAGS)
-printf '  %-10s %s\n' CXX "$@"
-endef
-
-define LINK =
-$(CXX) $(COMPXXFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
-printf '  %-10s %s\n' CXX "$@"
+define LINK
+$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
+printf '  %-10s %s\n' LD "$@"
 endef
 
 # --- Release build ------------------------------------------------------------
 
 release: $(REL_TARGET)
 
-$(REL_TARGET): COMPXXFLAGS = $(REL_FLAGS)
+$(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
 $(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS)
 	@$(LINK)
 
-$(BIN_DIR)%.o: COMPXXFLAGS = $(REL_FLAGS)
-$(BIN_DIR)%.o: $(SRC_DIR)%.cpp $(BIN_DIR)%.d Makefile | $$(dir $$@)
+$(REL_DIR)%.o: BUILDFLAGS = $(REL_FLAGS)
+$(REL_DIR)%.o: $(SRC_DIR)%.cpp $(REL_DIR)%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -100,11 +95,11 @@ $(REL_DEPS):
 
 debug: $(DEB_TARGET)
 
-$(DEB_TARGET): COMPXXFLAGS = $(DEB_FLAGS)
+$(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
 $(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS)
 	@$(LINK)
 
-$(DEB_DIR)%.o: COMPXXFLAGS = $(DEB_FLAGS)
+$(DEB_DIR)%.o: BUILDFLAGS = $(DEB_FLAGS)
 $(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
@@ -129,8 +124,8 @@ run-debug: $(DEB_TARGET)
 # --- Clean --------------------------------------------------------------------
 
 clean:
-	@$(RM) -r -- $(BIN_DIR)
-	@printf '  %-10s %s\n' RM "$(BIN_DIR)"
+	@$(RM) -r -- $(REL_DIR)
+	@printf '  %-10s %s\n' RM "$(REL_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
 	@printf '  %-10s %s\n' RM "$(DEB_DIR)"
 
