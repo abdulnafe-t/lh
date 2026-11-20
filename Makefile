@@ -10,9 +10,16 @@ CXX := clang++
 
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
-BASE_CXXFLAGS ?= -std=c++23 -fdiagnostics-color=auto -pedantic-errors -Werror  \
--Wshadow -Wall -Wextra -Wconversion -Wsign-conversion -Wnrvo                   \
--Wno-braced-scalar-init
+BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
+-Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
+
+ifneq ($(MAKE_TERMERR),)
+COLOR_FLAGS := -fdiagnostics-color=always
+else
+COLOR_FLAGS := -fdiagnostics-color=never
+endif
+
+BASE_CXXFLAGS += $(COLOR_FLAGS)
 
 DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
 
