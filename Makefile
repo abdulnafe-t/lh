@@ -43,7 +43,9 @@ DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
 # --- Make settings ------------------------------------------------------------
 
-MAKEFLAGS := --jobs=$(shell nproc)
+ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
+MAKEFLAGS += --jobs=$(shell nproc)
+endif
 
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
