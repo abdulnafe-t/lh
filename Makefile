@@ -43,7 +43,7 @@ DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
 # --- Macros -------------------------------------------------------------------
 
-MESSAGE := printf '%*s%-*s %s\n' 5 '' 10
+MESSAGE := printf '  %s %s\n'
 
 # --- Make settings ------------------------------------------------------------
 
@@ -71,7 +71,7 @@ all: release
 
 define COMPILE
 $(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
-$(MESSAGE) CXX "$@"
+$(MESSAGE) Compiled "$@"
 endef
 
 define POSTCOMPILE
@@ -80,7 +80,7 @@ endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
-$(MESSAGE) LD "$@"
+$(MESSAGE) Linked "$@"
 endef
 
 # --- Release build ------------------------------------------------------------
@@ -118,7 +118,7 @@ $(DEB_DEPS):
 # --- Directories --------------------------------------------------------------
 
 %/:
-	@mkdir -p "$@" && $(MESSAGE) MKDIR "$@"
+	@mkdir -p "$@" && $(MESSAGE) Created "$@"
 
 # --- Run ----------------------------------------------------------------------
 
@@ -138,9 +138,9 @@ run-debug: $(DEB_TARGET)
 ## Remove the bin and debug directories
 clean:
 	@$(RM) -r -- $(REL_DIR)
-	@$(MESSAGE) RM "$(REL_DIR)"
+	@$(MESSAGE) Removed "$(REL_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
-	@$(MESSAGE) RM "$(DEB_DIR)"
+	@$(MESSAGE) Removed "$(DEB_DIR)"
 
 # --- Help ---------------------------------------------------------------------
 
@@ -162,10 +162,9 @@ help:
 		s/\\n/ /g; \
 		p; \
 	}" ${MAKEFILE_LIST} \
-	| LC_ALL='C' sort --ignore-case \
 	| awk -F '---' \
 		-v ncol=$$(tput cols) \
-		-v indent=20 \
+		-v indent=15 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \
