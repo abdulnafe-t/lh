@@ -12,9 +12,9 @@ class DB_IO {
 public:
       explicit DB_IO(std::string path);
 
-      std::string              read_random_line() const;
-      std::string              read_first_line() const;
-      std::vector<std::string> read_all() const;
+      [[nodiscard]] std::string              read_random_line() const;
+      [[nodiscard]] std::string              read_first_line() const;
+      [[nodiscard]] std::vector<std::string> read_all() const;
 
       void add_entry(const std::string& new_entry);
       void remove_entry(const std::string& entry);
