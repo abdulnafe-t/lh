@@ -1,4 +1,4 @@
-#include "prompt.hpp"
+#include "prompt/prompt.hpp"
 
 #include <algorithm>
 #include <optional>

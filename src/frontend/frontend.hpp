@@ -1,7 +1,7 @@
 #pragma once
 
-#include "prompt.hpp"
-#include "results.hpp"
+#include "prompt/prompt.hpp"
+#include "results/results.hpp"
 
 #include <optional>
 #include <string>

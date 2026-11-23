@@ -23,6 +23,8 @@ DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
+CPPFLAGS += -I$(SRC_DIR)
+
 # --- Files & directories ------------------------------------------------------
 
 SRC_DIR  := src/

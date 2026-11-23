@@ -1,7 +1,7 @@
 #pragma once
 
-#include "dbio.hpp"
-#include "prompt.hpp"
+#include "backend/dbio/dbio.hpp"
+#include "prompt/prompt.hpp"
 
 #include <string>
 #include <vector>

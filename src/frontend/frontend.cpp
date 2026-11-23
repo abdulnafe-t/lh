@@ -1,12 +1,11 @@
-#include "frontend.hpp"
+#include "frontend/frontend.hpp"
 
-#include "prompt.hpp"
+#include "prompt/prompt.hpp"
 
 #include <format>
 #include <iostream>
 #include <optional>
 #include <print>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 

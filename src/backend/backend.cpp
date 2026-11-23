@@ -1,6 +1,6 @@
-#include "backend.hpp"
+#include "backend/backend.hpp"
 
-#include "prompt.hpp"
+#include "prompt/prompt.hpp"
 
 #include <cstdlib>
 #include <stdexcept>
