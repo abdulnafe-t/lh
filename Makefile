@@ -43,11 +43,7 @@ DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
 DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
-# --- Macros -------------------------------------------------------------------
-
-MESSAGE := printf '  %s %s\n'
-
-# --- Make settings ------------------------------------------------------------
+# --- Make flags ---------------------------------------------------------------
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
@@ -56,6 +52,12 @@ endif
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
+
+MAKEFLAGS += --no-builtin-rules
+
+# --- Macros -------------------------------------------------------------------
+
+MESSAGE := printf '  %s %s\n'
 
 # ==============================================================================
 # === Rules
@@ -124,7 +126,7 @@ $(DEB_DEPS):
 
 # --- Run ----------------------------------------------------------------------
 
-## Equivalent to run-release
+## Equivalent to ‘make run-release’
 run: run-release
 
 ## Run the release build; build it first if necessary
@@ -166,11 +168,11 @@ help:
 	}" ${MAKEFILE_LIST} \
 	| awk -F '---' \
 		-v ncol=$$(tput cols) \
-		-v indent=15 \
+		-v indent=13 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \
-		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
+		printf "make %s%*s%s ", col_on, -indent, $$1, col_off; \
 		n = split($$2, words, " "); \
 		line_length = ncol - indent; \
 		for (i = 1; i <= n; i++) { \
