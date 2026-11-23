@@ -10,11 +10,9 @@ std::vector<std::string> Backend::split_line(std::string        line,
                                              const std::string& delimiter) {
       std::vector<std::string> fields;
       size_t                   pos {0};
-      std::string              token;
 
       while ((pos = line.find(delimiter)) != std::string::npos) {
-            token = line.substr(0, pos);
-            fields.push_back(token);
+            fields.push_back(line.substr(0, pos));
             line = line.substr(pos + delimiter.length());
       }
 
