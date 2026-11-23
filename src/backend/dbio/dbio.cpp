@@ -20,7 +20,7 @@ std::string DB_IO::read_random_line() const {
                       % (lines.size() - 1))];
 }
 
-std::vector<std::string> DB_IO::read_all() const {
+const std::vector<std::string>& DB_IO::read_all() const {
       return lines;
 }
 
