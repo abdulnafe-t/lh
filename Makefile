@@ -135,11 +135,12 @@ run: run-release
 
 ## Run the release build; build it first if necessary
 run-release: $(REL_TARGET)
-	cd $(dir $^) && ./$(TARGET_NAME)
+	"./$(REL_TARGET)"
 
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
-	cd $(dir $^) && ./$(TARGET_NAME)
+	"./$(DEB_TARGET)"
+
 # --- Install ------------------------------------------------------------------
 
 ## Install the release build on the system; build it first if necessary
