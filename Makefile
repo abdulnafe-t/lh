@@ -191,7 +191,7 @@ help:
 		p; \
 	}" ${MAKEFILE_LIST} \
 	| awk -F '---' \
-		-v ncol=$$(tput cols) \
+		-v ncol=$$(tput cols </dev/tty || echo 80) \
 		-v indent=13 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
