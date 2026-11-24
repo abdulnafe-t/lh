@@ -162,10 +162,13 @@ uninstall:
 
 ## Remove the bin and debug directories
 clean:
-	@$(RM) -r -- $(REL_DIR)
-	@$(MESSAGE) Removed "$(REL_DIR)"
-	@$(RM) -r -- $(DEB_DIR)
-	@$(MESSAGE) Removed "$(DEB_DIR)"
+	@for d in $(REL_DIR) $(DEB_DIR); do \
+		if [ -d "$$d" ]; then \
+			$(RM) -r -- "$$d" && $(MESSAGE) Removed "$$d"; \
+		else \
+			$(MESSAGE) "$$d" "is already clean"; \
+		fi; \
+	done
 
 # --- Help ---------------------------------------------------------------------
 
