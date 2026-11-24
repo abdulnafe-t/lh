@@ -1,11 +1,68 @@
 #include "backend/backend.hpp"
 #include "frontend/frontend.hpp"
 
-int main() {
+#include <array>
+#include <filesystem>
+#include <getopt.h>
+#include <print>
+#include <string>
 
-      Backend back {"../data/zh.txt"};
+using namespace std::string_literals;
 
-      for (auto i = 0; i < 10; i++) {
+int main(int argc, char* argv[]) {
+
+      static constexpr auto long_options = std::array<option, 3> {
+      {{.name    = "path",
+        .has_arg = required_argument,
+        .flag    = nullptr,
+        .val     = 'p'},
+
+       {.name    = "iterations",
+        .has_arg = required_argument,
+        .flag    = nullptr,
+        .val     = 'i'},
+
+       {.name = nullptr, .has_arg = 0, .flag = nullptr, .val = 0}}};
+
+      static constexpr auto default_iterations {10};
+      static const auto     default_path {
+      std::filesystem::path {"/home/a-t/.config/lh/data/zh.txt"}};
+
+      auto path {default_path};
+      auto iterations {default_iterations};
+
+      int ch;
+
+      while (
+      (ch = getopt_long(argc, argv, "p:i:", long_options.data(), nullptr))
+      != -1) {
+            switch (ch) {
+
+            case 'p': {
+                  path = optarg;
+                  break;
+            };
+
+            case 'i': {
+                  iterations = std::stoi(optarg);
+                  break;
+            };
+
+            case '?':
+            default:  {
+                  break;
+            }
+            };
+      }
+
+      if (path.empty()) {
+            std::println("Please specify a path to the database to use.");
+            return 1;
+      };
+
+      Backend back {path};
+
+      for (auto i = 1; i <= iterations; i++) {
 
             auto prompt {back.new_question()};
             auto user_input {Frontend::get_input(prompt)};

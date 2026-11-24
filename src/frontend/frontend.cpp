@@ -27,6 +27,7 @@ std::optional<std::string> Frontend::get_input(const Prompt& prompt) {
             std::println(between_questions_mssage);
             return {};
       }
+
       std::println(Prompt::first_prompt_format, prompt.get_word());
       std::println(Prompt::successive_question_format, next_question.value());
 
