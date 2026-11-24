@@ -18,7 +18,7 @@ endif
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
-DEP_FLAGS = -MT $@ -MMD -MP -MF $(@:.o=.Td)
+DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
@@ -74,16 +74,16 @@ all: release
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
-$(CXX) -o $@ -c $< $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
+$(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
 $(MESSAGE) Compiled "$@"
 endef
 
 define POSTCOMPILE
-mv -f $(@:.o=.Td) $(@:.o=.d) && touch $@
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)" && touch "$@"
 endef
 
 define LINK
-$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o $@ $(filter %.o %.a,$^)  $(LDLIBS)
+$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 $(MESSAGE) Linked "$@"
 endef
 
