@@ -27,20 +27,20 @@ CPPFLAGS += -I$(SRC_DIR)
 
 # --- Files & directories ------------------------------------------------------
 
-SRC_DIR  := src/
-REL_DIR  := bin/
-DEB_DIR  := debug/
-TEST_DIR := tests/
+SRC_DIR  := src
+REL_DIR  := bin
+DEB_DIR  := debug
+TEST_DIR := tests
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
-REL_TARGET  := $(addprefix $(REL_DIR),$(TARGET_NAME))
-REL_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(REL_DIR)%.o,$(SOURCES))
+REL_TARGET  := $(REL_DIR)/$(TARGET_NAME)
+REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(REL_DIR)/%.o,$(SOURCES))
 REL_DEPS    := $(REL_OBJECTS:.o=.d)
 
-DEB_TARGET  := $(addprefix $(DEB_DIR),$(TARGET_NAME))
-DEB_OBJECTS := $(patsubst $(SRC_DIR)%.cpp,$(DEB_DIR)%.o,$(SOURCES))
+DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
+DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
 # --- Make flags ---------------------------------------------------------------
@@ -93,11 +93,11 @@ endef
 release: $(REL_TARGET)
 
 $(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS)
+$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
-$(REL_DIR)%.o: BUILDFLAGS = $(REL_FLAGS)
-$(REL_DIR)%.o: $(SRC_DIR)%.cpp $(REL_DIR)%.d Makefile | $$(dir $$@)
+$(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
+$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -109,11 +109,11 @@ $(REL_DEPS):
 debug: $(DEB_TARGET)
 
 $(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS)
+$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
-$(DEB_DIR)%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_DIR)%.o: $(SRC_DIR)%.cpp $(DEB_DIR)%.d Makefile | $$(dir $$@)
+$(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
+$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
