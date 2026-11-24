@@ -21,14 +21,13 @@ void Frontend::print_result(const Results& res) {
 
 std::optional<std::string> Frontend::get_input(const Prompt& prompt) {
 
-      std::println(Prompt::first_prompt_format, prompt.get_word());
-
       auto next_question {prompt.get_next_question()};
 
       if (!next_question) {
             std::println(between_questions_mssage);
             return {};
       }
+      std::println(Prompt::first_prompt_format, prompt.get_word());
       std::println(Prompt::successive_question_format, next_question.value());
 
       auto user_input {""s};
