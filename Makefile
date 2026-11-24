@@ -43,6 +43,10 @@ DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
 DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 
+PREFIX     ?= $(HOME)/.local
+INS_DIR    := $(PREFIX)/bin
+INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
+
 # --- Make flags ---------------------------------------------------------------
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
@@ -63,7 +67,7 @@ MESSAGE := printf '  %s %s\n'
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean debug release run-release run-debug
+.PHONY: all run clean debug release run-release run-debug install uninstall
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
@@ -136,6 +140,22 @@ run-release: $(REL_TARGET)
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	cd $(dir $^) && ./$(TARGET_NAME)
+# --- Install ------------------------------------------------------------------
+
+## Install the release build on the system; build it first if necessary
+install: $(INS_TARGET)
+
+$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
+	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
+		$(MESSAGE) "Installed" "$(INS_TARGET)"
+
+## Uninstall this program
+uninstall:
+	@if [ -e "$(INS_TARGET)" ]; then \
+		$(RM) -- "$(INS_TARGET)" && $(MESSAGE) Removed "$(INS_TARGET)"; \
+	else \
+		$(MESSAGE) "$(INS_TARGET)" "Not installed" ; \
+	fi
 
 # --- Clean --------------------------------------------------------------------
 
