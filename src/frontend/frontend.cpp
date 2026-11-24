@@ -19,12 +19,18 @@ void Frontend::print_result(const Results& res) {
       }
 }
 
-std::optional<std::string> Frontend::get_input(const Prompt& prompt) {
+std::optional<std::string> Frontend::get_input(const Prompt& prompt,
+                                               bool          is_last_question) {
 
       auto next_question {prompt.get_next_question()};
 
-      if (!next_question) {
+      if (!next_question && !is_last_question) {
             std::println(between_questions_mssage);
+            return {};
+      }
+
+      if (!next_question && is_last_question) {
+            std::println(final_mssage);
             return {};
       }
 

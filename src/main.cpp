@@ -65,13 +65,13 @@ int main(int argc, char* argv[]) {
       for (auto i = 1; i <= iterations; i++) {
 
             auto prompt {back.new_question()};
-            auto user_input {Frontend::get_input(prompt)};
+            auto user_input {Frontend::get_input(prompt, i == iterations)};
 
             while (user_input) {
 
                   auto res {prompt.test_answer(user_input.value())};
                   Frontend::print_result(res);
-                  user_input = Frontend::get_input(prompt);
+                  user_input = Frontend::get_input(prompt, i == iterations);
             }
       }
       return 0;

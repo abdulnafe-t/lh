@@ -8,10 +8,14 @@
 
 class Frontend {
 public:
-      static std::optional<std::string> get_input(const Prompt& prompt);
+      static std::optional<std::string> get_input(const Prompt& prompt,
+                                                  bool is_last_question);
 
       static void print_result(const Results& res);
 
       static constexpr std::string_view between_questions_mssage {
       "\tMoving on to the next word..."};
+
+      static constexpr std::string_view final_mssage {
+      "\tGood job!"};
 };
