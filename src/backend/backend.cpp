@@ -9,7 +9,10 @@
 
 Prompt Backend::new_question() {
 
-      last_fetched_line = Utils::split_line(db.read_random_line());
+      auto random_line {db.read_random_line()};
+
+      last_fetched_line       = Utils::split_line(random_line.first);
+      last_fetched_line_index = random_line.second;
 
       if (last_fetched_line.size() <= 1) {
             throw std::length_error {
@@ -18,8 +21,15 @@ Prompt Backend::new_question() {
 
       if (last_fetched_line.size() < question_format.size()) {
             throw std::length_error {
-            std::format("Backend::new_question(): line {} appears too short.",
-                        last_fetched_line)};
+            std::format("Backend::new_question(): line {} ({}) appears too "
+                        "short relative to the db format ({}).",
+                        last_fetched_line_index,
+                        last_fetched_line
+                        | std::views::join_with(' ')
+                        | std::ranges::to<std::string>(),
+                        question_format
+                        | std::views::join_with(' ')
+                        | std::ranges::to<std::string>())};
       }
 
       auto answer_list {last_fetched_line};

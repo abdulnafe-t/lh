@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace std::string_literals;
@@ -14,7 +15,8 @@ private:
 public:
       explicit DB_IO(std::filesystem::path path);
 
-      [[nodiscard]] std::string_view                read_random_line() const;
+      [[nodiscard]] std::pair<std::string_view, size_t>
+                                                    read_random_line() const;
       [[nodiscard]] std::string_view                read_first_line() const;
       [[nodiscard]] const std::vector<std::string>& read_all() const;
 

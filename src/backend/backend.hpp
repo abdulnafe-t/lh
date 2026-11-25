@@ -13,6 +13,7 @@ private:
 
       std::vector<std::string_view> question_format;
       std::vector<std::string_view> last_fetched_line;
+      size_t                        last_fetched_line_index {};
 
       std::vector<std::string_view> mistakes;
 

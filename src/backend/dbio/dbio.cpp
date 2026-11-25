@@ -22,12 +22,13 @@ DB_IO::DB_IO(std::filesystem::path path)
             lines.push_back(line);
 }
 
-std::string_view DB_IO::read_random_line() const {
+std::pair<std::string_view, size_t> DB_IO::read_random_line() const {
       if (lines.size() < 2) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       }
 
-      return lines[1 + Random::get(0UZ, (lines.size() - 2))];
+      auto index {1 + Random::get(0UZ, (lines.size() - 2))};
+      return {lines[index], index};
 }
 
 const std::vector<std::string>& DB_IO::read_all() const {
