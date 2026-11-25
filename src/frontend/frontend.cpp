@@ -2,12 +2,10 @@
 
 #include "prompt/prompt.hpp"
 
-#include <format>
 #include <iostream>
 #include <optional>
 #include <print>
 #include <string>
-#include <string_view>
 
 using namespace std::string_literals;
 
@@ -15,7 +13,7 @@ void Frontend::print_result(const Results& res) {
       if (!res.is_good_answer()) {
             std::println(Results::wrong_answer_format, res.get_real_answer());
       } else {
-            std::cout << Results::good_answer_format;
+            std::println(Results::good_answer_format);
       }
 }
 

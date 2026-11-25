@@ -16,6 +16,5 @@ public:
       static constexpr std::string_view between_questions_mssage {
       "\tMoving on to the next word..."};
 
-      static constexpr std::string_view final_mssage {
-      "\tGood job!"};
+      static constexpr std::string_view final_mssage {"\tGood job!"};
 };

@@ -25,6 +25,5 @@ public:
 
       std::optional<std::string_view> get_next_question() const;
       std::string_view                get_word() const;
-
-      Results test_answer(const std::string& ans);
+      Results                         test_answer(const std::string& ans);
 };
