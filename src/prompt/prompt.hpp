@@ -3,28 +3,21 @@
 #include "results/results.hpp"
 
 #include <optional>
-#include <string>
 #include <string_view>
 #include <vector>
-
-class Backend;
 
 class Prompt {
 private:
       std::vector<std::string_view> question_list;
       std::vector<std::string_view> answer_list;
 
-      std::string_view word;
-
-      mutable size_t last_asked_question {0};
-
-      Backend* source;
+      size_t last_asked_question {0};
 
 public:
       Prompt(const std::vector<std::string_view>& question_list,
-             const std::vector<std::string_view>& answer_list, Backend& source);
+             const std::vector<std::string_view>& answer_list);
 
-      std::optional<std::string_view> get_next_question() const;
-      std::string_view                get_word() const;
-      Results                         test_answer(const std::string& ans);
+      std::optional<std::string_view> get_next_question();
+      [[nodiscard]] std::string_view  get_word() const;
+      Results                         test_answer(std::string_view ans);
 };

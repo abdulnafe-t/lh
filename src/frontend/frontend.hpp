@@ -1,15 +1,16 @@
 #pragma once
 
-#include "prompt/prompt.hpp"
 #include "results/results.hpp"
 
 #include <optional>
 #include <string>
+#include <vector>
 
 class Frontend {
 public:
-      static std::optional<std::string> get_input(const Prompt& prompt,
-                                                  bool is_last_question);
+      static std::optional<std::string>
+      get_input(std::string_view word, std::optional<std::string_view> question,
+                bool is_last_question);
 
       static void print_result(const Results& res);
       static void print_mistakes(const std::vector<std::string_view>& mistakes);
@@ -29,6 +30,7 @@ public:
 
       static constexpr std::string_view first_prompt_format {
       "\tThe word is: {}"};
+
       static constexpr std::string_view successive_question_format {
       "\tWhat is its {}?"};
 };

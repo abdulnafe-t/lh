@@ -1,40 +1,39 @@
 #include "frontend/frontend.hpp"
 
-#include "prompt/prompt.hpp"
-
 #include <iostream>
 #include <optional>
 #include <print>
 #include <ranges>
 #include <string>
+#include <vector>
 
 using namespace std::string_literals;
 
 void Frontend::print_result(const Results& res) {
       if (!res.is_good_answer()) {
-            std::println(Frontend::wrong_answer_format, res.get_real_answer());
+            std::println(wrong_answer_format, res.get_real_answer());
       } else {
-            std::println(Frontend::good_answer_format);
+            std::println(good_answer_format);
       }
 }
 
-std::optional<std::string> Frontend::get_input(const Prompt& prompt,
-                                               bool          is_last_question) {
+std::optional<std::string>
+Frontend::get_input(std::string_view                word,
+                    std::optional<std::string_view> question,
+                    bool                            is_last_question) {
 
-      auto next_question {prompt.get_next_question()};
-
-      if (!next_question && !is_last_question) {
+      if (!question && !is_last_question) {
             std::println(between_questions_message);
             return {};
       }
 
-      if (!next_question && is_last_question) {
+      if (!question && is_last_question) {
             std::println(final_message);
             return {};
       }
 
-      std::println(Frontend::first_prompt_format, prompt.get_word());
-      std::println(Frontend::successive_question_format, next_question.value());
+      std::println(Frontend::first_prompt_format, word);
+      std::println(Frontend::successive_question_format, question.value());
 
       auto user_input {""s};
       std::cin >> user_input;
