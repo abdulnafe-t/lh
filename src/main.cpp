@@ -1,5 +1,6 @@
 #include "backend/backend.hpp"
 #include "frontend/frontend.hpp"
+#include "utils/utils.hpp"
 
 #include <array>
 #include <filesystem>
