@@ -65,7 +65,7 @@ namespace Utils {
       }
 
       namespace Random {
-            inline size_t get(size_t min, size_t max) {
+            inline std::size_t get(std::size_t min, std::size_t max) {
                   static std::mt19937 mt {std::random_device {}()};
                   return std::uniform_int_distribution {min, max}(mt);
             }

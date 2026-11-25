@@ -12,8 +12,8 @@ private:
 
       std::vector<std::string_view> question_format;
       std::vector<std::string_view> last_fetched_line;
-      size_t                        last_fetched_line_index {};
-      size_t                        last_asked_question {};
+      std::size_t                   last_fetched_line_index {};
+      std::size_t                   last_asked_question {};
 
       std::vector<std::string_view> mistakes;
 

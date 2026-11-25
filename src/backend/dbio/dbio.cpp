@@ -22,7 +22,7 @@ DB_IO::DB_IO(std::filesystem::path path)
             lines.push_back(line);
 }
 
-std::pair<std::string_view, size_t> DB_IO::read_random_line() const {
+std::pair<std::string_view, std::size_t> DB_IO::read_random_line() const {
 
       auto sz {lines.size()};
 
