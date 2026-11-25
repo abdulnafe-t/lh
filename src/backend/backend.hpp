@@ -24,6 +24,6 @@ public:
 
       Prompt new_question();
 
-      void                            add_mistake(const std::string_view& word);
-      const std::vector<std::string_view>& get_mistakes();
+      void add_mistake(std::string_view word);
+      [[nodiscard]] const std::vector<std::string_view>& get_mistakes() const;
 };
