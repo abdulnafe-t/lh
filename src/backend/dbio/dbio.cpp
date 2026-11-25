@@ -22,7 +22,7 @@ DB_IO::DB_IO(std::filesystem::path path)
             lines.push_back(line);
 }
 
-std::string DB_IO::read_random_line() const {
+std::string_view DB_IO::read_random_line() const {
       if (lines.size() < 2) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       };
@@ -48,7 +48,7 @@ void DB_IO::add_entry(const std::string& new_entry) {
       lines.push_back(new_entry);
 }
 
-std::string DB_IO::read_first_line() const {
+std::string_view DB_IO::read_first_line() const {
       if (lines.empty()) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       };

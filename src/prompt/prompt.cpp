@@ -7,8 +7,8 @@
 #include <string_view>
 #include <vector>
 
-Prompt::Prompt(const std::vector<std::string>& question_list,
-               const std::vector<std::string>& answer_list)
+Prompt::Prompt(const std::vector<std::string_view>& question_list,
+               const std::vector<std::string_view>& answer_list)
   : question_list {question_list}
   , answer_list {answer_list} {}
 
@@ -28,8 +28,9 @@ Results Prompt::test_answer(const std::string& ans) {
       auto is_right {
       std::ranges::contains(answer_list[last_asked_question]
                             | std::ranges::views::split(',')
-                            | std::views::transform(
-                            [](auto field) { return std::string_view(field); }),
+                            | std::views::transform([](auto field) {
+                                    return std::string_view(field);
+                              }),
                             ans),
       };
 

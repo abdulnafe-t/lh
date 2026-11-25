@@ -10,11 +10,11 @@ class Backend {
 private:
       DB_IO db;
 
-      std::vector<std::string> question_format;
-      std::vector<std::string> last_fetched_line;
+      std::vector<std::string_view> question_format;
+      std::vector<std::string_view> last_fetched_line;
 
-      static std::vector<std::string>
-      split_line(std::string line, const std::string& delimiter = " ");
+      static std::vector<std::string_view>
+      split_line(std::string_view line, const std::string& delimiter = " ");
 
 public:
       explicit Backend(const std::string& path)

@@ -6,10 +6,11 @@
 #include <stdexcept>
 #include <string>
 
-std::vector<std::string> Backend::split_line(std::string        line,
-                                             const std::string& delimiter) {
-      std::vector<std::string> fields;
-      size_t                   pos {0};
+std::vector<std::string_view>
+Backend::split_line(std::string_view line, const std::string& delimiter) {
+
+      std::vector<std::string_view> fields;
+      size_t                        pos {0};
 
       while ((pos = line.find(delimiter)) != std::string::npos) {
             fields.push_back(line.substr(0, pos));
