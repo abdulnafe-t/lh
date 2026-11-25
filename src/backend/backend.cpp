@@ -1,23 +1,17 @@
 #include "backend/backend.hpp"
 
-#include "prompt/prompt.hpp"
 #include "utils/utils.hpp"
 
 #include <algorithm>
 #include <format>
 #include <stdexcept>
 
-Prompt Backend::new_question() {
+void Backend::new_question() {
 
       auto random_line {db.read_random_line()};
 
       last_fetched_line       = Utils::split_line(random_line.first);
       last_fetched_line_index = random_line.second;
-
-      if (last_fetched_line.size() <= 1) {
-            throw std::length_error {
-            "Backend::new_question(): Database format appears incorrect."};
-      }
 
       if (last_fetched_line.size() < question_format.size()) {
             throw std::length_error {
@@ -32,11 +26,7 @@ Prompt Backend::new_question() {
                         | std::ranges::to<std::string>())};
       }
 
-      auto answer_list {last_fetched_line};
-
-      Prompt prompt {question_format, answer_list};
-
-      return prompt;
+      last_asked_question = 0;
 }
 
 void Backend::add_mistake(std::string_view word) {
@@ -47,4 +37,25 @@ void Backend::add_mistake(std::string_view word) {
 
 const std::vector<std::string_view>& Backend::get_mistakes() const {
       return mistakes;
+}
+
+std::optional<std::string_view> Backend::get_next_question() {
+      if (last_asked_question + 1 >= question_format.size()) {
+            return std::nullopt;
+      }
+
+      return question_format[++last_asked_question];
+}
+
+std::string_view Backend::get_word() const {
+      return last_fetched_line[0];
+}
+
+Results Backend::test_answer(std::string_view ans) {
+      auto is_right {
+      std::ranges::contains(
+      Utils::split_line(last_fetched_line[last_asked_question], ","), ans),
+      };
+
+      return {last_fetched_line[last_asked_question], is_right};
 }

@@ -74,11 +74,11 @@ int main(int argc, char* argv[]) {
 
             for (auto i = 1; i <= iterations; i++) {
 
-                  auto prompt {back.new_question()};
+                  back.new_question();
 
                   while (true) {
-                        auto question {prompt.get_next_question()};
-                        auto word {prompt.get_word()};
+                        auto question {back.get_next_question()};
+                        auto word {back.get_word()};
 
                         auto input {
                         Frontend::get_input(word, question, i == iterations)};
@@ -87,7 +87,7 @@ int main(int argc, char* argv[]) {
                               break;
                         }
 
-                        auto res {prompt.test_answer(input.value())};
+                        auto res {back.test_answer(input.value())};
 
                         if (!res.is_good_answer()) {
                               back.add_mistake(word);
