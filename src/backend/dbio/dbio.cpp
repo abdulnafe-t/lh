@@ -1,10 +1,11 @@
 #include "backend/dbio/dbio.hpp"
 
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 
-DB_IO::DB_IO(std::string path)
-  : db_path {std::move(path)} {
+DB_IO::DB_IO(const std::filesystem::path& path)
+  : db_path {path} {
       auto in {std::ifstream {db_path}};
       for (auto line {std::string {}}; std::getline(in, line);)
             lines.push_back(line);
