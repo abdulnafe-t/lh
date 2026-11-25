@@ -12,7 +12,7 @@ Prompt Backend::new_question() {
 
       if (last_fetched_line.size() <= 1) {
             throw std::length_error {
-            "Backend::new_question(): Database format appears incorrect.\n"};
+            "Backend::new_question(): Database format appears incorrect."};
       }
 
       auto answer_list {last_fetched_line};

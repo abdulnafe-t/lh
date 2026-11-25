@@ -23,9 +23,9 @@ public:
       "\tHere are the words you should review: {}"};
 
       static constexpr std::string_view wrong_answer_format {
-      "\tOops, you got that one wrong!\n\tThe correct answer was {}.\n"};
+      "\tOops, you got that one wrong!\tThe correct answer was {}."};
 
-      static constexpr std::string_view good_answer_format {"\tRight!\n"};
+      static constexpr std::string_view good_answer_format {"\tRight!"};
 
       static constexpr std::string_view first_prompt_format {
       "\tThe word is: {}"};

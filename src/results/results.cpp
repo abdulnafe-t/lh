@@ -17,5 +17,5 @@ std::string_view Results::get_real_answer() const {
       }
 
       throw std::runtime_error {"Results::get_real_answer(): attempting to "
-                                "read the result after a good guess. Why?\n"};
+                                "read the result after a good guess. Why?"};
 }
