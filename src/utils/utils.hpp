@@ -7,6 +7,8 @@
 #include <vector>
 
 namespace Utils {
+      inline constexpr std::string_view db_dir_name {"lh/data"};
+
       inline std::vector<std::string_view>
       split_line(std::string_view line, const std::string& delimiter = " ") {
 
@@ -24,13 +26,13 @@ namespace Utils {
             std::vector<std::filesystem::path> to_search;
             if (auto* xdg {std::getenv("XDG_CONFIG_HOME")}; xdg != nullptr) {
                   const auto xdg_path {std::filesystem::path {xdg}};
-                  to_search.push_back(xdg_path / "lh/data" / file_name);
+                  to_search.push_back(xdg_path / db_dir_name / file_name);
             }
 
             if (auto* home {getenv("HOME")}; home != nullptr) {
 
                   const auto home_path {std::filesystem::path {home}};
-                  to_search.push_back(home_path / ".config/lh/data"
+                  to_search.push_back(home_path / ".config" / db_dir_name
                                       / file_name);
                   to_search.push_back(home_path / file_name);
             }
