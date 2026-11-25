@@ -5,9 +5,6 @@
 #include <filesystem>
 #include <getopt.h>
 #include <print>
-#include <string>
-
-using namespace std::string_literals;
 
 int main(int argc, char* argv[]) {
 

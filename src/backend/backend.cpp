@@ -1,32 +1,12 @@
 #include "backend/backend.hpp"
 
 #include "prompt/prompt.hpp"
+#include "utils/utils.hpp"
 
-#include <cstdlib>
 #include <stdexcept>
-#include <string>
-
-std::vector<std::string_view>
-Backend::split_line(std::string_view line, const std::string& delimiter) {
-
-      std::vector<std::string_view> fields;
-      size_t                        pos {0};
-
-      while ((pos = line.find(delimiter)) != std::string::npos) {
-            fields.push_back(line.substr(0, pos));
-            line = line.substr(pos + delimiter.length());
-      }
-
-      if (line.begin() < line.end()) {
-            fields.push_back(line);
-      }
-
-      return fields;
-}
-
 Prompt Backend::new_question() {
 
-      last_fetched_line = split_line(db.read_random_line());
+      last_fetched_line = Utils::split_line(db.read_random_line());
 
       if (last_fetched_line.size() <= 1) {
             throw std::length_error {

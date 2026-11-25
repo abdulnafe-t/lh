@@ -1,8 +1,9 @@
 #include "prompt/prompt.hpp"
 
+#include "utils/utils.hpp"
+
 #include <algorithm>
 #include <optional>
-#include <ranges>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -26,12 +27,8 @@ std::string_view Prompt::get_word() const {
 
 Results Prompt::test_answer(const std::string& ans) {
       auto is_right {
-      std::ranges::contains(answer_list[last_asked_question]
-                            | std::ranges::views::split(',')
-                            | std::views::transform([](auto field) {
-                                    return std::string_view(field);
-                              }),
-                            ans),
+      std::ranges::contains(
+      Utils::split_line(answer_list[last_asked_question], ","), ans),
       };
 
       return {answer_list[last_asked_question], is_right};
