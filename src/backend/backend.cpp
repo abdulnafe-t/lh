@@ -3,7 +3,9 @@
 #include "prompt/prompt.hpp"
 #include "utils/utils.hpp"
 
+#include <algorithm>
 #include <stdexcept>
+
 Prompt Backend::new_question() {
 
       last_fetched_line = Utils::split_line(db.read_random_line());
@@ -21,7 +23,9 @@ Prompt Backend::new_question() {
 }
 
 void Backend::add_mistake(const std::string& word) {
-      mistakes.push_back(word);
+      if (!std::ranges::contains(mistakes, word)) {
+            mistakes.push_back(word);
+      }
 }
 
 const std::vector<std::string>& Backend::get_mistakes() {
