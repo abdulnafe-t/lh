@@ -31,7 +31,7 @@ namespace Utils {
                   to_search.push_back(xdg_path / db_dir_name / file_name);
             }
 
-            if (auto* home {getenv("HOME")}; home != nullptr) {
+            if (auto* home {std::getenv("HOME")}; home != nullptr) {
 
                   const auto home_path {std::filesystem::path {home}};
                   to_search.push_back(home_path / ".config" / db_dir_name
@@ -41,7 +41,7 @@ namespace Utils {
 
             if (to_search.empty()) {
                   throw std::runtime_error {
-                  "Utils::get_db: neither XDG_DATA_HOME nor HOME is set."};
+                  "Utils::find_db: neither XDG_CONFIG_HOME nor HOME is set."};
             }
 
             if (auto it =
@@ -54,7 +54,7 @@ namespace Utils {
                   return *it;
             }
 
-            auto message {"Utils::get_db: no db found for '"
+            auto message {"Utils::find_db: no db found for '"
                           + std::string {lang} + "'. Tried:"};
             for (const auto& path : to_search) {
                   message += "\n  " + path.string();

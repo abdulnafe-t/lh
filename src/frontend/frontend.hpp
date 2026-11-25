@@ -14,7 +14,7 @@ public:
       static void print_result(const Results& res);
       static void print_mistakes(const std::vector<std::string_view>& mistakes);
 
-      static constexpr std::string_view between_questions_mssage {
+      static constexpr std::string_view between_questions_message {
       "\tMoving on to the next word..."};
 
       static constexpr std::string_view final_message {"\tGood job!"};
@@ -23,7 +23,7 @@ public:
       "\tHere are the words you should review: {}"};
 
       static constexpr std::string_view wrong_answer_format {
-      "\tOops, you got that one wrong!\tThe correct answer was {}."};
+      "\tOops, you got that one wrong!\n\tThe correct answer was {}."};
 
       static constexpr std::string_view good_answer_format {"\tRight!"};
 

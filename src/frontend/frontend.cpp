@@ -24,7 +24,7 @@ std::optional<std::string> Frontend::get_input(const Prompt& prompt,
       auto next_question {prompt.get_next_question()};
 
       if (!next_question && !is_last_question) {
-            std::println(between_questions_mssage);
+            std::println(between_questions_message);
             return {};
       }
 

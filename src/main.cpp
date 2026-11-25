@@ -32,7 +32,6 @@ int main(int argc, char* argv[]) {
       try {
             static constexpr auto default_iterations {10};
             static constexpr auto default_language {"zh"s};
-            static const auto     default_db {Utils::find_db(default_language)};
 
             auto iterations {default_iterations};
             auto language {default_language};
@@ -48,24 +47,24 @@ int main(int argc, char* argv[]) {
                   case 'p': {
                         path = optarg;
                         break;
-                  };
+                  }
 
                   case 'i': {
                         iterations = std::stoi(optarg);
                         break;
-                  };
+                  }
 
                   case 'l': {
                         language = optarg;
                         path     = Utils::find_db(language);
                         break;
-                  };
+                  }
 
                   case '?':
                   default:  {
                         return 1;
                   }
-                  };
+                  }
             }
 
             if (path.empty()) {
