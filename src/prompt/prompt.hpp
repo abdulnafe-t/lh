@@ -14,7 +14,7 @@ private:
       std::vector<std::string_view> question_list;
       std::vector<std::string_view> answer_list;
 
-      std::string word;
+      std::string_view word;
 
       mutable size_t last_asked_question {0};
 

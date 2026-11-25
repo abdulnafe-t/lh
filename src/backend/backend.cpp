@@ -22,12 +22,12 @@ Prompt Backend::new_question() {
       return prompt;
 }
 
-void Backend::add_mistake(const std::string& word) {
+void Backend::add_mistake(const std::string_view& word) {
       if (!std::ranges::contains(mistakes, word)) {
             mistakes.push_back(word);
       }
 }
 
-const std::vector<std::string>& Backend::get_mistakes() {
+const std::vector<std::string_view>& Backend::get_mistakes() {
       return mistakes;
 }
