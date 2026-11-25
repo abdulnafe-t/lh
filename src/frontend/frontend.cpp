@@ -42,5 +42,7 @@ std::optional<std::string> Frontend::get_input(const Prompt& prompt,
 }
 
 void Frontend::print_mistakes(const std::vector<std::string_view>& mistakes) {
-      std::println(mistake_format, mistakes | std::views::join_with(','));
+      std::println(mistake_format, mistakes
+                                   | std::views::join_with(',')
+                                   | std::ranges::to<std::string>());
 }
