@@ -89,7 +89,10 @@ int main(int argc, char* argv[]) {
                   }
             }
 
-            Frontend::print_mistakes(back.get_mistakes());
+            if (!back.get_mistakes().empty()) {
+                  Frontend::print_mistakes(back.get_mistakes());
+            }
+
             return 0;
       }
 
