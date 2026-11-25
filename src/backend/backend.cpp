@@ -4,6 +4,7 @@
 #include "utils/utils.hpp"
 
 #include <algorithm>
+#include <format>
 #include <stdexcept>
 
 Prompt Backend::new_question() {
@@ -13,6 +14,12 @@ Prompt Backend::new_question() {
       if (last_fetched_line.size() <= 1) {
             throw std::length_error {
             "Backend::new_question(): Database format appears incorrect."};
+      }
+
+      if (last_fetched_line.size() < question_format.size()) {
+            throw std::length_error {
+            std::format("Backend::new_question(): line {} appears too short.",
+                        last_fetched_line)};
       }
 
       auto answer_list {last_fetched_line};
