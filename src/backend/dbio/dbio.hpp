@@ -16,10 +16,6 @@ public:
       explicit DB_IO(std::filesystem::path path);
 
       [[nodiscard]] std::pair<std::string_view, size_t>
-                                                    read_random_line() const;
-      [[nodiscard]] std::string_view                read_first_line() const;
-      [[nodiscard]] const std::vector<std::string>& read_all() const;
-
-      void add_entry(const std::string& new_entry);
-      void remove_entry(const std::string& entry);
+                                     read_random_line() const;
+      [[nodiscard]] std::string_view read_first_line() const;
 };
