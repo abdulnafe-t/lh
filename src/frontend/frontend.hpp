@@ -21,4 +21,14 @@ public:
 
       static constexpr std::string_view mistake_format {
       "\tHere are the words you should review: {}"};
+
+      static constexpr std::string_view wrong_answer_format {
+      "\tOops, you got that one wrong!\n\tThe correct answer was {}.\n"};
+
+      static constexpr std::string_view good_answer_format {"\tRight!\n"};
+
+      static constexpr std::string_view first_prompt_format {
+      "\tThe word is: {}"};
+      static constexpr std::string_view successive_question_format {
+      "\tWhat is its {}?"};
 };
