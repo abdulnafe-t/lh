@@ -11,7 +11,7 @@ class DB_IO {
       std::vector<std::string> lines;
 
 public:
-      explicit DB_IO(const std::filesystem::path& path);
+      explicit DB_IO(std::filesystem::path path);
 
       [[nodiscard]] std::string                     read_random_line() const;
       [[nodiscard]] std::string                     read_first_line() const;

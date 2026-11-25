@@ -5,10 +5,19 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <string>
 
-DB_IO::DB_IO(const std::filesystem::path& path)
-  : db_path {path} {
+using namespace std::string_literals;
+
+DB_IO::DB_IO(std::filesystem::path path)
+  : db_path {std::move(path)} {
       auto in {std::ifstream {db_path}};
+
+      if (!in.is_open()) {
+            throw std::runtime_error {"DB_IO: no db found at "s
+                                      + db_path.string()};
+      }
+
       for (auto line {std::string {}}; std::getline(in, line);)
             lines.push_back(line);
 }
