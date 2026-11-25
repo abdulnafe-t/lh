@@ -6,6 +6,11 @@
 #include <format>
 #include <stdexcept>
 
+Backend::Backend(const std::filesystem::path& path)
+  : db {path} {
+      question_format = Utils::split_line(db.read_first_line());
+}
+
 void Backend::new_question() {
 
       auto random_line {db.read_random_line()};

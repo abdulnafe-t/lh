@@ -2,9 +2,8 @@
 
 #include "backend/dbio/dbio.hpp"
 #include "results/results.hpp"
-#include "utils/utils.hpp"
 
-#include <string>
+#include <filesystem>
 #include <vector>
 
 class Backend {
@@ -19,10 +18,7 @@ private:
       std::vector<std::string_view> mistakes;
 
 public:
-      explicit Backend(const std::string& path)
-        : db {path} {
-            question_format = Utils::split_line(db.read_first_line());
-      }
+      explicit Backend(const std::filesystem::path& path);
 
       void new_question();
 
