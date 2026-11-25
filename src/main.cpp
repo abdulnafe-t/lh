@@ -96,7 +96,7 @@ int main(int argc, char* argv[]) {
             return 0;
       }
 
-      catch (const std::runtime_error& e) {
+      catch (const std::exception& e) {
             std::println(stderr, "{}\nAborting.", e.what());
             return 1;
       }
