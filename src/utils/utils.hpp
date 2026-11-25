@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <filesystem>
 #include <ranges>
 #include <string_view>
 #include <vector>
@@ -14,5 +16,46 @@ namespace Utils {
                            return std::string_view {field};
                      })
                    | std::ranges::to<std::vector>();
+      }
+
+      inline std::filesystem::path find_db(std::string_view lang) {
+            const auto file_name {std::string {lang} + ".txt"};
+
+            std::vector<std::filesystem::path> to_search;
+            if (auto* xdg {std::getenv("XDG_CONFIG_HOME")}; xdg != nullptr) {
+                  const auto xdg_path {std::filesystem::path {xdg}};
+                  to_search.push_back(xdg_path / "lh/data" / file_name);
+            }
+
+            if (auto* home {getenv("HOME")}; home != nullptr) {
+
+                  const auto home_path {std::filesystem::path {home}};
+                  to_search.push_back(home_path / ".config/lh/data"
+                                      / file_name);
+                  to_search.push_back(home_path / file_name);
+            }
+
+            if (to_search.empty()) {
+                  throw std::runtime_error {
+                  "Utils::get_db: neither XDG_DATA_HOME nor HOME is set."};
+            }
+
+            if (auto it =
+                std::ranges::find_if(to_search,
+                                     [](const auto& path) {
+                                           return std::filesystem::exists(path);
+                                     });
+                it != to_search.end()) {
+
+                  return *it;
+            }
+
+            auto message {"Utils::get_db: no db found for '"
+                          + std::string {lang} + "'. Tried:"};
+            for (const auto& path : to_search) {
+                  message += "\n  " + path.string();
+            }
+
+            throw std::runtime_error {message};
       }
 };
