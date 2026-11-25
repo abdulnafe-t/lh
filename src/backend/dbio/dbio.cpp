@@ -1,5 +1,7 @@
 #include "backend/dbio/dbio.hpp"
 
+#include "random/random.hpp"
+
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -16,9 +18,7 @@ std::string DB_IO::read_random_line() const {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       };
 
-      return lines[1
-                   + (static_cast<std::size_t>(std::rand())
-                      % (lines.size() - 1))];
+      return lines[1 + Random::get(0UZ, (lines.size() - 1))];
 }
 
 const std::vector<std::string>& DB_IO::read_all() const {
