@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <random>
 #include <ranges>
 #include <string_view>
 #include <vector>
@@ -62,4 +63,11 @@ namespace Utils {
 
             throw std::runtime_error {message};
       }
+
+      namespace Random {
+            inline size_t get(size_t min, size_t max) {
+                  static std::mt19937 mt {std::random_device {}()};
+                  return std::uniform_int_distribution {min, max}(mt);
+            }
+      };
 };

@@ -1,6 +1,6 @@
 #include "backend/dbio/dbio.hpp"
 
-#include "random/random.hpp"
+#include "utils/utils.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -23,11 +23,15 @@ DB_IO::DB_IO(std::filesystem::path path)
 }
 
 std::pair<std::string_view, size_t> DB_IO::read_random_line() const {
-      if (lines.size() < 2) {
+
+      auto sz {lines.size()};
+
+      if (sz < 2) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       }
 
-      auto index {1 + Random::get(0UZ, (lines.size() - 2))};
+      auto index {Utils::Random::get(1, sz - 1)};
+
       return {lines[index], index};
 }
 
