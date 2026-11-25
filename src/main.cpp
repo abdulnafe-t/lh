@@ -59,20 +59,28 @@ int main(int argc, char* argv[]) {
             std::println("Please specify a path to the database to use.");
             return 1;
       };
+      try {
+            Backend back {path};
 
-      Backend back {path};
+            for (auto i = 1; i <= iterations; i++) {
 
-      for (auto i = 1; i <= iterations; i++) {
+                  auto prompt {back.new_question()};
+                  auto user_input {
+                  Frontend::get_input(prompt, i == iterations)};
 
-            auto prompt {back.new_question()};
-            auto user_input {Frontend::get_input(prompt, i == iterations)};
+                  while (user_input) {
 
-            while (user_input) {
-
-                  auto res {prompt.test_answer(user_input.value())};
-                  Frontend::print_result(res);
-                  user_input = Frontend::get_input(prompt, i == iterations);
+                        auto res {prompt.test_answer(user_input.value())};
+                        Frontend::print_result(res);
+                        user_input =
+                        Frontend::get_input(prompt, i == iterations);
+                  }
             }
+            return 0;
       }
-      return 0;
+
+      catch (const std::runtime_error& e) {
+            std::println(stderr, "{}\nAborting.", e.what());
+            return 1;
+      }
 }
