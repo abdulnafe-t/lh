@@ -45,3 +45,7 @@ void Frontend::print_mistakes(const std::vector<std::string_view>& mistakes) {
                                    | std::views::join_with(',')
                                    | std::ranges::to<std::string>());
 }
+
+void Frontend::print_error(std::string_view error_message) {
+      std::println(stderr, error_format, error_message);
+}

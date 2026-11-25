@@ -15,6 +15,8 @@ public:
       static void print_result(const Results& res);
       static void print_mistakes(const std::vector<std::string_view>& mistakes);
 
+      static void print_error(std::string_view error_message);
+
       static constexpr std::string_view between_questions_message {
       "\tMoving on to the next word..."};
 
@@ -33,4 +35,6 @@ public:
 
       static constexpr std::string_view successive_question_format {
       "\tWhat is its {}?"};
+
+      static constexpr std::string_view error_format {"{}\nAborting."};
 };

@@ -4,7 +4,6 @@
 #include <array>
 #include <filesystem>
 #include <getopt.h>
-#include <print>
 #include <string>
 
 using namespace std::string_literals;
@@ -106,7 +105,7 @@ int main(int argc, char* argv[]) {
       }
 
       catch (const std::exception& e) {
-            std::println(stderr, "{}\nAborting.", e.what());
+            Frontend::print_error(e.what());
             return 1;
       }
 }
