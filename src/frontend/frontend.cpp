@@ -5,6 +5,7 @@
 #include <iostream>
 #include <optional>
 #include <print>
+#include <ranges>
 #include <string>
 
 using namespace std::string_literals;
@@ -28,7 +29,7 @@ std::optional<std::string> Frontend::get_input(const Prompt& prompt,
       }
 
       if (!next_question && is_last_question) {
-            std::println(final_mssage);
+            std::println(final_message);
             return {};
       }
 
@@ -38,4 +39,10 @@ std::optional<std::string> Frontend::get_input(const Prompt& prompt,
       auto user_input {""s};
       std::cin >> user_input;
       return user_input;
+}
+
+void Frontend::print_mistakes(const std::vector<std::string>& mistakes) {
+      std::println(mistake_format, mistakes
+                                   | std::views::join_with(',')
+                                   | std::ranges::to<std::string>());
 }

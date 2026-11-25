@@ -7,16 +7,22 @@
 #include <string_view>
 #include <vector>
 
+class Backend;
+
 class Prompt {
 private:
       std::vector<std::string_view> question_list;
       std::vector<std::string_view> answer_list;
 
+      std::string word;
+
       mutable size_t last_asked_question {0};
+
+      Backend* source;
 
 public:
       Prompt(const std::vector<std::string_view>& question_list,
-             const std::vector<std::string_view>& answer_list);
+             const std::vector<std::string_view>& answer_list, Backend& source);
 
       static constexpr std::string_view first_prompt_format {
       "\tThe word is: {}"};

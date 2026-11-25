@@ -14,6 +14,8 @@ private:
       std::vector<std::string_view> question_format;
       std::vector<std::string_view> last_fetched_line;
 
+      std::vector<std::string> mistakes;
+
 public:
       explicit Backend(const std::string& path)
         : db {path} {
@@ -21,4 +23,7 @@ public:
       }
 
       Prompt new_question();
+
+      void                            add_mistake(const std::string& word);
+      const std::vector<std::string>& get_mistakes();
 };

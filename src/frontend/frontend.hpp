@@ -12,9 +12,13 @@ public:
                                                   bool is_last_question);
 
       static void print_result(const Results& res);
+      static void print_mistakes(const std::vector<std::string>& mistakes);
 
       static constexpr std::string_view between_questions_mssage {
       "\tMoving on to the next word..."};
 
-      static constexpr std::string_view final_mssage {"\tGood job!"};
+      static constexpr std::string_view final_message {"\tGood job!"};
+
+      static constexpr std::string_view mistake_format {
+      "\tHere are the words you should review: {}"};
 };

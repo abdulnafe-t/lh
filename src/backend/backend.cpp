@@ -15,7 +15,15 @@ Prompt Backend::new_question() {
 
       auto answer_list {last_fetched_line};
 
-      Prompt prompt {question_format, answer_list};
+      Prompt prompt {question_format, answer_list, *this};
 
       return prompt;
+}
+
+void Backend::add_mistake(const std::string& word) {
+      mistakes.push_back(word);
+}
+
+const std::vector<std::string>& Backend::get_mistakes() {
+      return mistakes;
 }

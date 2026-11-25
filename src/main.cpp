@@ -88,6 +88,8 @@ int main(int argc, char* argv[]) {
                         Frontend::get_input(prompt, i == iterations);
                   }
             }
+
+            Frontend::print_mistakes(back.get_mistakes());
             return 0;
       }
 
