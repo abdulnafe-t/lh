@@ -14,11 +14,11 @@ DB_IO::DB_IO(const std::filesystem::path& path)
 }
 
 std::string DB_IO::read_random_line() const {
-      if (lines.empty()) {
+      if (lines.size() < 2) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       };
 
-      return lines[1 + Random::get(0UZ, (lines.size() - 1))];
+      return lines[1 + Random::get(0UZ, (lines.size() - 2))];
 }
 
 const std::vector<std::string>& DB_IO::read_all() const {
