@@ -77,7 +77,7 @@ int main(int argc, char* argv[]) {
 
                   if (!back.new_question()) {
                         Frontend::print_message(Frontend::exhausted_db_message);
-                        continue;
+                        break;
                   }
 
                   while (auto question {back.get_next_question()}) {
