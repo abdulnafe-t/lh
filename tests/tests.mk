@@ -6,7 +6,7 @@ SUT_OBJ   := $(patsubst $(TEST_DIR)/%.test.cpp,$(DEB_DIR)/%.o,$(TEST_SRC))
 
 .PHONY: test clean-tests
 
-## Run the lh test suite
+## Run the lh test suite. Requires Catch2 as a shared library
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
