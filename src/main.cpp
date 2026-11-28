@@ -81,15 +81,9 @@ int main(int argc, char* argv[]) {
                   }
 
                   while (auto question {back.get_next_question()}) {
-                        auto input {
-                        Frontend::get_input(back.get_word(), question.value())};
-                        auto res {back.test_answer(input)};
-
-                        if (!res.is_good_answer()) {
-                              back.add_mistake(back.get_word());
-                        }
-
-                        Frontend::print_result(res);
+                        Frontend::print_result(
+                        back.test_answer(Frontend::get_input(
+                        back.get_word(), question.value())));
                   }
 
                   Frontend::print_end_of_word(i == iterations);

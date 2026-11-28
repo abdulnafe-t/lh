@@ -18,6 +18,8 @@ private:
 
       std::vector<std::string_view> mistakes;
 
+      void add_mistake(std::string_view word);
+
 public:
       explicit Backend(const std::filesystem::path& path);
 
@@ -25,7 +27,6 @@ public:
 
       std::optional<std::string_view> get_next_question();
       Results                         test_answer(std::string_view ans);
-      void                            add_mistake(std::string_view word);
       [[nodiscard]] std::string_view  get_word() const;
       [[nodiscard]] const std::vector<std::string_view>& get_mistakes() const;
 };

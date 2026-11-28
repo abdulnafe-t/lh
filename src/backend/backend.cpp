@@ -70,10 +70,12 @@ std::string_view Backend::get_word() const {
 }
 
 Results Backend::test_answer(std::string_view ans) {
-      auto is_right {
-      std::ranges::contains(
-      Utils::split_line(last_fetched_line[last_asked_question], ","), ans),
-      };
+      auto is_right {std::ranges::contains(
+      Utils::split_line(last_fetched_line[last_asked_question], ","), ans)};
+
+      if (!is_right) {
+            add_mistake(last_fetched_line[0]);
+      }
 
       return {last_fetched_line[last_asked_question], is_right};
 }
