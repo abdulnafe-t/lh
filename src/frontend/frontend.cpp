@@ -49,3 +49,7 @@ void Frontend::print_mistakes(const std::vector<std::string_view>& mistakes) {
 void Frontend::print_error(std::string_view error_message) {
       std::println(stderr, error_format, error_message);
 }
+
+void Frontend::print_message(std::string_view message) {
+      std::println("{}", message);
+}

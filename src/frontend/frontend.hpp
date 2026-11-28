@@ -17,6 +17,8 @@ public:
 
       static void print_error(std::string_view error_message);
 
+      static void print_message(std::string_view message);
+
       static constexpr std::string_view between_questions_message {
       "\tMoving on to the next word..."};
 
@@ -37,4 +39,6 @@ public:
       "\tWhat is its {}?"};
 
       static constexpr std::string_view error_format {"{}\nAborting."};
+
+      static constexpr std::string_view exhausted_db_message {"You’ve gone through the entire db. Nice!"};
 };

@@ -14,13 +14,14 @@ private:
       std::vector<std::string_view> last_fetched_line;
       std::size_t                   last_fetched_line_index {};
       std::size_t                   last_asked_question {};
+      std::vector<std::size_t>      all_fetched_indices;
 
       std::vector<std::string_view> mistakes;
 
 public:
       explicit Backend(const std::filesystem::path& path);
 
-      void new_question();
+      bool new_question();
 
       std::optional<std::string_view> get_next_question();
       Results                         test_answer(std::string_view ans);

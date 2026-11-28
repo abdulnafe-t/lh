@@ -18,4 +18,6 @@ public:
       [[nodiscard]] std::pair<std::string_view, std::size_t>
                                      read_random_line() const;
       [[nodiscard]] std::string_view read_first_line() const;
+
+      [[nodiscard]] std::size_t get_db_size() const;
 };

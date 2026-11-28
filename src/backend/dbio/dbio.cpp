@@ -42,3 +42,7 @@ std::string_view DB_IO::read_first_line() const {
 
       return lines[0];
 }
+
+std::size_t DB_IO::get_db_size() const {
+      return lines.size();
+}
