@@ -75,32 +75,24 @@ int main(int argc, char* argv[]) {
 
             for (auto i = 1; i <= iterations; i++) {
 
-                  if (back.new_question()) {
+                  if (!back.new_question()) {
+                        Frontend::print_message(Frontend::exhausted_db_message);
+                        continue;
+                  }
 
-                        while (true) {
-                              auto question {back.get_next_question()};
-                              auto word {back.get_word()};
+                  while (auto question {back.get_next_question()}) {
+                        auto input {
+                        Frontend::get_input(back.get_word(), question.value())};
+                        auto res {back.test_answer(input)};
 
-                              auto input {Frontend::get_input(word, question,
-                                                              i == iterations)};
-
-                              if (!input) {
-                                    break;
-                              }
-
-                              auto res {back.test_answer(input.value())};
-
-                              if (!res.is_good_answer()) {
-                                    back.add_mistake(word);
-                              }
-
-                              Frontend::print_result(res);
+                        if (!res.is_good_answer()) {
+                              back.add_mistake(back.get_word());
                         }
 
-                  } else {
-
-                        Frontend::print_message(Frontend::exhausted_db_message);
+                        Frontend::print_result(res);
                   }
+
+                  Frontend::print_end_of_word(i == iterations);
             }
 
             if (!back.get_mistakes().empty()) {

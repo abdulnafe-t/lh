@@ -1,7 +1,6 @@
 #include "frontend/frontend.hpp"
 
 #include <iostream>
-#include <optional>
 #include <print>
 #include <ranges>
 #include <string>
@@ -17,23 +16,11 @@ void Frontend::print_result(const Results& res) {
       }
 }
 
-std::optional<std::string>
-Frontend::get_input(std::string_view                word,
-                    std::optional<std::string_view> question,
-                    bool                            is_last_question) {
-
-      if (!question && !is_last_question) {
-            std::println(between_questions_message);
-            return {};
-      }
-
-      if (!question && is_last_question) {
-            std::println(final_message);
-            return {};
-      }
+std::string Frontend::get_input(std::string_view word,
+                                std::string_view question) {
 
       std::println(Frontend::first_prompt_format, word);
-      std::println(Frontend::successive_question_format, question.value());
+      std::println(Frontend::successive_question_format, question);
 
       auto user_input {""s};
       std::cin >> user_input;
@@ -52,4 +39,8 @@ void Frontend::print_error(std::string_view error_message) {
 
 void Frontend::print_message(std::string_view message) {
       std::println("{}", message);
+}
+
+void Frontend::print_end_of_word(bool is_last_round) {
+      print_message(is_last_round ? final_message : between_questions_message);
 }

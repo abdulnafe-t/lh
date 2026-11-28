@@ -2,15 +2,15 @@
 
 #include "results/results.hpp"
 
-#include <optional>
 #include <string>
 #include <vector>
 
 class Frontend {
 public:
-      static std::optional<std::string>
-      get_input(std::string_view word, std::optional<std::string_view> question,
-                bool is_last_question);
+      static std::string get_input(std::string_view word,
+                                   std::string_view question);
+
+      static void print_end_of_word(bool is_last_round);
 
       static void print_result(const Results& res);
       static void print_mistakes(const std::vector<std::string_view>& mistakes);
@@ -40,5 +40,6 @@ public:
 
       static constexpr std::string_view error_format {"{}\nAborting."};
 
-      static constexpr std::string_view exhausted_db_message {"You’ve gone through the entire db. Nice!"};
+      static constexpr std::string_view exhausted_db_message {
+      "You’ve gone through the entire db. Nice!"};
 };
