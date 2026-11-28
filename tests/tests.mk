@@ -1,24 +1,28 @@
-TEST_TARGET := $(TEST_DIR)/lh_tests
+TEST_TARGET := $(TEST_DIR)/$(TARGET_NAME)_tests
 
-TEST_OBJ := dbio.test.o
-DBIO_OBJ := dbio.o
+TEST_SRC  := $(shell find $(TEST_DIR) -name "*.test.cpp")
+TEST_OBJ  := $(TEST_SRC:.cpp=.o)
+SRC_OBJ   := $(patsubst $(TEST_DIR)/%.test.cpp,$(DEB_DIR)/%.o,$(TEST_SRC))
 
-.PHONY: test
+.PHONY: test clean-tests
 
+## Run the lh test suite
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
-$(TEST_TARGET): LDLIBS +=  -lCatch2Main -lCatch2
-$(TEST_TARGET): $(TEST_OBJ) $(DBIO_OBJ)
+$(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
+$(TEST_TARGET): $(TEST_OBJ) $(SRC_OBJ)
 	@$(LINK)
 
 $(TEST_OBJ): BUILDFLAGS = $(DEB_FLAGS)
 $(TEST_OBJ): CPPFLAGS += -Itests
-$(TEST_OBJ): tests/dbio/dbio.test.cpp
+$(TEST_OBJ): %.test.o: %.test.cpp
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
-$(DBIO_OBJ): BUILDFLAGS = $(DEB_FLAGS)
-$(DBIO_OBJ): src/backend/dbio/dbio.cpp
-	@$(COMPILE)
-	@$(POSTCOMPILE)
+clean: clean-tests
+
+## Clean up the tests subdirectory. Part of "make clean"
+clean-tests:
+	@$(RM) -- "$(TEST_TARGET)" $(TEST_OBJ) $(TEST_OBJ:.o=.d) $(TEST_OBJ:.o=.Td)
+	@$(MESSAGE) Removed "$(TEST_DIR) artifacts"
