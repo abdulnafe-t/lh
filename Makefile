@@ -211,3 +211,5 @@ help:
 	}'
 
 include $(REL_DEPS) $(DEB_DEPS)
+
+include $(TEST_DIR)/tests.mk
