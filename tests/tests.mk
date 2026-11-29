@@ -37,7 +37,7 @@ $(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ)
 
 $(TEST_OBJ): CPPFLAGS   += -Itests
 $(TEST_OBJ): BUILDFLAGS = $(DEB_FLAGS)
-$(TEST_OBJ): %.test.o: %.test.cpp
+$(TEST_OBJ): %.test.o: %.test.cpp %.test.d Makefile $(TEST_DIR)/tests.mk
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -51,4 +51,4 @@ clean-tests:
 	@$(RM) -- "$(TEST_TARGET)" $(TEST_OBJ) $(TEST_DEPS) $(TEMP_TEST_DEPS)
 	@$(MESSAGE) "Removed test artifacts in" "$(TEST_DIR)"
 
-include $(TEST_DEPS)
+include $(wildcard TEST_DEPS)

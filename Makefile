@@ -209,6 +209,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(REL_DEPS) $(DEB_DEPS)
+include $(wildcard REL_DEPS DEB_DEPS)
 
 include $(TEST_DIR)/tests.mk
