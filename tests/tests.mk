@@ -2,8 +2,6 @@
 # === Variables
 # ==============================================================================
 
-TEST_TARGET := $(TEST_DIR)/$(TARGET_NAME)_tests
-
 # --- Test settings ------------------------------------------------------------
 
 ifneq ($(MAKE_TERMOUT),)
@@ -12,8 +10,13 @@ endif
 
 # --- Files & directories ------------------------------------------------------
 
+TEST_BUILD_DIR := $(TEST_DIR)/build
+
+TEST_TARGET := $(TEST_BUILD_DIR)/$(TARGET_NAME)_tests
+
 TEST_SRC := $(shell find $(TEST_DIR) -name "*.test.cpp")
-TEST_OBJ := $(TEST_SRC:.cpp=.o)
+TEST_OBJ := $(patsubst $(TEST_DIR)/%.cpp,$(TEST_BUILD_DIR)/%.o,$(TEST_SRC))
+
 SUT_OBJ  := $(filter-out $(DEB_DIR)/main.o,$(DEB_OBJECTS))
 
 TEST_DEPS      := $(TEST_OBJ:.o=.d)
@@ -35,9 +38,9 @@ $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
 $(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ)
 	@$(LINK)
 
-%.test.o: CPPFLAGS   += -Itests
-%.test.o: BUILDFLAGS = $(DEB_FLAGS)
-%.test.o: %.test.cpp %.test.d Makefile $(TEST_DIR)/tests.mk
+$(TEST_BUILD_DIR)/%.o: CPPFLAGS   += -Itests
+$(TEST_BUILD_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
+$(TEST_BUILD_DIR)/%.o: $(TEST_DIR)/%.cpp $(TEST_BUILD_DIR)/%.d Makefile $(TEST_DIR)/tests.mk | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
@@ -48,7 +51,7 @@ clean: clean-tests
 
 ## Clean up the tests subdirectory. Part of "make clean"
 clean-tests:
-	@$(RM) -- "$(TEST_TARGET)" $(TEST_OBJ) $(TEST_DEPS) $(TEMP_TEST_DEPS)
-	@$(MESSAGE) "Removed test artifacts in" "$(TEST_DIR)"
+	@$(RM) -r -- "$(TEST_BUILD_DIR)"
+	@$(MESSAGE) Removed "$(TEST_BUILD_DIR)"
 
 include $(wildcard TEST_DEPS)
