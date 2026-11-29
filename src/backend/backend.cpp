@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <format>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -14,10 +15,10 @@ Backend::Backend(const std::filesystem::path& path)
       question_format = Utils::split_line(db.read_first_line());
 }
 
-bool Backend::new_question() {
+std::optional<std::string_view> Backend::new_question() {
 
       if (all_fetched_indices.size() == db.get_db_size() - 1) {
-            return false;
+            return std::nullopt;
       }
 
       while (true) {
@@ -45,7 +46,7 @@ bool Backend::new_question() {
                   all_fetched_indices.push_back(last_fetched_line_index);
                   last_asked_question = 0;
 
-                  return true;
+                  return get_word();
             }
       }
 }

@@ -4,6 +4,7 @@
 #include "results/results.hpp"
 
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 class Backend {
@@ -23,7 +24,7 @@ private:
 public:
       explicit Backend(const std::filesystem::path& path);
 
-      bool new_question();
+      std::optional<std::string_view> new_question();
 
       std::optional<std::string_view> get_next_question();
       Results                         test_answer(std::string_view ans);
