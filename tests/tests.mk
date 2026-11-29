@@ -35,9 +35,9 @@ $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
 $(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ)
 	@$(LINK)
 
-$(TEST_OBJ): CPPFLAGS   += -Itests
-$(TEST_OBJ): BUILDFLAGS = $(DEB_FLAGS)
-$(TEST_OBJ): %.test.o: %.test.cpp %.test.d Makefile $(TEST_DIR)/tests.mk
+%.test.o: CPPFLAGS   += -Itests
+%.test.o: BUILDFLAGS = $(DEB_FLAGS)
+%.test.o: %.test.cpp %.test.d Makefile $(TEST_DIR)/tests.mk
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
