@@ -1,7 +1,10 @@
 #include "backend/backend.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
 #include <fstream>
+#include <string_view>
+#include <vector>
 
 class Backend_Fixture {
 public:
@@ -17,13 +20,54 @@ public:
       }
 };
 
-TEST_CASE("Given a valid DB, Backend::get_word returns the word being tested") {
+TEST_CASE(
+"Given a valid DB, Backend’s public API returns the expected results.") {
+      auto fix {Backend_Fixture {}};
+      fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
+
+      auto back {Backend {fix.db_path}};
+      CHECK(back.get_mistakes().empty());
+
+      back.new_question();
+      CHECK(back.get_word() == "A");
+
+      back.get_next_question();
+      CHECK(back.test_answer("B").is_good_answer());
+
+      CHECK(back.get_mistakes().empty());
+}
+
+TEST_CASE(
+"Repeated calls to Backend::new_question return non-null until the db "
+"is exhausted, then they return null.") {
       auto fix {Backend_Fixture {}};
       fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
 
       auto back {Backend {fix.db_path}};
 
-      if (back.new_question()) {
-            CHECK(back.get_word() == "A");
-      }
+      CHECK(back.new_question());
+      CHECK(!back.new_question());
+      CHECK(!back.new_question());
+}
+
+TEST_CASE(
+"Backend::new_question throws when it detects an invalid line in the db") {
+      auto fix {Backend_Fixture {}};
+      fix.fake_db << "One Two Three" << '\n' << "A B" << '\n' << std::flush;
+
+      auto back {Backend {fix.db_path}};
+
+      CHECK_THROWS(back.new_question());
+}
+
+TEST_CASE("Backend::test_answer stores mistakes.") {
+      auto fix {Backend_Fixture {}};
+      fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
+
+      auto back {Backend {fix.db_path}};
+
+      back.new_question();
+      back.get_next_question();
+      CHECK(!back.test_answer("C").is_good_answer());
+      CHECK(back.get_mistakes() == std::vector<std::string_view> {"A"});
 }
