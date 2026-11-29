@@ -20,7 +20,7 @@ public:
 
 TEST_CASE("DB_IO can read its db if it exists and its format is correct.") {
       auto db_io_fixture {DB_IO_Fixture {}};
-      REQUIRE(db_io_fixture.fake_db.is_open());
+      CHECK(db_io_fixture.fake_db.is_open());
       const auto* test_header {"One two three"};
       const auto* test_line {"A B C"};
 
@@ -28,11 +28,11 @@ TEST_CASE("DB_IO can read its db if it exists and its format is correct.") {
                             << test_line << '\n'
                             << std::flush;
       auto db_io {DB_IO(db_io_fixture.db_path)};
-      REQUIRE(db_io.read_first_line() == test_header);
-      REQUIRE(db_io.get_db_size() == 2);
-      REQUIRE(db_io.read_random_line().first == test_line);
+      CHECK(db_io.read_first_line() == test_header);
+      CHECK(db_io.get_db_size() == 2);
+      CHECK(db_io.read_random_line().first == test_line);
 }
 
 TEST_CASE("DB_IO throws when the path is invalid.") {
-      REQUIRE_THROWS(DB_IO {std::filesystem::path {}});
+      CHECK_THROWS(DB_IO {std::filesystem::path {}});
 }

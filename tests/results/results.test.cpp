@@ -4,10 +4,10 @@
 
 TEST_CASE("Results::is_good_answer returns the correct bool.") {
       const auto right_res {Results("我", true)};
-      REQUIRE(right_res.is_good_answer());
-      REQUIRE(right_res.get_real_answer() == "我");
+      CHECK(right_res.is_good_answer());
+      CHECK(right_res.get_real_answer() == "我");
 
       const auto wrong_res {Results("你", false)};
-      REQUIRE(!wrong_res.is_good_answer());
-      REQUIRE(wrong_res.get_real_answer() == "你");
+      CHECK(!wrong_res.is_good_answer());
+      CHECK(wrong_res.get_real_answer() == "你");
 }
