@@ -10,17 +10,17 @@ endif
 
 # --- Files & directories ------------------------------------------------------
 
-TEST_BUILD_DIR := $(TEST_DIR)/build
+TEST_BUILD_DIR := test-build
 
 TEST_TARGET := $(TEST_BUILD_DIR)/$(TARGET_NAME)_tests
 
 TEST_SRC := $(shell find $(TEST_DIR) -name "*.test.cpp")
 TEST_OBJ := $(patsubst $(TEST_DIR)/%.cpp,$(TEST_BUILD_DIR)/%.o,$(TEST_SRC))
+TEST_SRC_DIRS := $(shell find $(TEST_DIR) -type d)
 
 SUT_OBJ  := $(filter-out $(DEB_DIR)/main.o,$(DEB_OBJECTS))
 
-TEST_DEPS      := $(TEST_OBJ:.o=.d)
-TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
+TEST_DEPS := $(TEST_OBJ:.o=.d)
 
 # ==============================================================================
 # === Rules
@@ -35,7 +35,7 @@ test: $(TEST_TARGET)
 	./$(TEST_TARGET) $(TEST_FLAGS)
 
 $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
-$(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ)
+$(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
 	@$(LINK)
 
 $(TEST_BUILD_DIR)/%.o: CPPFLAGS   += -Itests
