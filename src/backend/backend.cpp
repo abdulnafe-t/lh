@@ -1,10 +1,13 @@
 #include "backend/backend.hpp"
 
+#include "results/results.hpp"
 #include "utils/utils.hpp"
 
 #include <algorithm>
 #include <format>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 
 Backend::Backend(const std::filesystem::path& path)
   : db {path} {
