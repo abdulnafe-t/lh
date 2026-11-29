@@ -1,4 +1,10 @@
+# ==============================================================================
+# === Variables
+# ==============================================================================
+
 TEST_TARGET := $(TEST_DIR)/$(TARGET_NAME)_tests
+
+# --- Files & directories ------------------------------------------------------
 
 TEST_SRC := $(shell find $(TEST_DIR) -name "*.test.cpp")
 TEST_OBJ := $(TEST_SRC:.cpp=.o)
@@ -7,7 +13,13 @@ SUT_OBJ  := $(filter-out $(DEB_DIR)/main.o,$(DEB_OBJECTS))
 TEST_DEPS      := $(TEST_OBJ:.o=.d)
 TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
 
+# ==============================================================================
+# === Rules
+# ==============================================================================
+
 .PHONY: test clean-tests
+
+# --- Test ---------------------------------------------------------------------
 
 ## Run the lh test suite. Requires Catch2 as a shared library
 test: $(TEST_TARGET)
@@ -25,6 +37,7 @@ $(TEST_OBJ): %.test.o: %.test.cpp
 
 $(TEST_DEPS):
 
+# --- Clean --------------------------------------------------------------------
 clean: clean-tests
 
 ## Clean up the tests subdirectory. Part of "make clean"
