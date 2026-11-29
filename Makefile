@@ -68,8 +68,10 @@ MAKEFLAGS += --no-builtin-rules
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
-## Compile and build this program
-all: release
+.DEFAULT_GOAL := release
+
+## Compile this program and run its test suite
+all: release test
 
 # --- Canned recipes -----------------------------------------------------------
 
