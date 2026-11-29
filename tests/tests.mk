@@ -1,8 +1,8 @@
 TEST_TARGET := $(TEST_DIR)/$(TARGET_NAME)_tests
 
-TEST_SRC  := $(shell find $(TEST_DIR) -name "*.test.cpp")
-TEST_OBJ  := $(TEST_SRC:.cpp=.o)
-SUT_OBJ   := $(patsubst $(TEST_DIR)/%.test.cpp,$(DEB_DIR)/%.o,$(TEST_SRC))
+TEST_SRC := $(shell find $(TEST_DIR) -name "*.test.cpp")
+TEST_OBJ := $(TEST_SRC:.cpp=.o)
+SUT_OBJ  := $(filter-out $(DEB_DIR)/main.o,$(DEB_OBJECTS))
 
 TEST_DEPS      := $(TEST_OBJ:.o=.d)
 TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
