@@ -21,7 +21,7 @@ TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
 
 # --- Test ---------------------------------------------------------------------
 
-## Run the test suite. Requires Catch2 as a shared library
+## Run the test suite. Requires Catch2 on the system
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
@@ -43,4 +43,4 @@ clean: clean-tests
 ## Clean up the tests subdirectory. Part of "make clean"
 clean-tests:
 	@$(RM) -- "$(TEST_TARGET)" $(TEST_OBJ) $(TEST_DEPS) $(TEMP_TEST_DEPS)
-	@$(MESSAGE) "Removed test artifacts in" ./"$(TEST_DIR)"
+	@$(MESSAGE) "Removed test artifacts in" $(TEST_DIR)"
