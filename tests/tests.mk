@@ -50,3 +50,5 @@ clean: clean-tests
 clean-tests:
 	@$(RM) -- "$(TEST_TARGET)" $(TEST_OBJ) $(TEST_DEPS) $(TEMP_TEST_DEPS)
 	@$(MESSAGE) "Removed test artifacts in" "$(TEST_DIR)"
+
+include $(TEST_DEPS)
