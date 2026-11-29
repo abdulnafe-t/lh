@@ -54,4 +54,4 @@ clean-tests:
 	@$(RM) -r -- "$(TEST_BUILD_DIR)"
 	@$(MESSAGE) Removed "$(TEST_BUILD_DIR)"
 
-include $(wildcard TEST_DEPS)
+include $(wildcard $(TEST_DEPS))

@@ -162,7 +162,7 @@ uninstall:
 
 # --- Clean --------------------------------------------------------------------
 
-## Remove the bin and debug directories
+## Remove build artifacts for release, debug, and tests
 clean:
 	@$(RM) -r -- $(REL_DIR)
 	@$(MESSAGE) Removed "$(REL_DIR)"
@@ -209,6 +209,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(wildcard REL_DEPS DEB_DEPS)
+include $(wildcard $(REL_DEPS) $(DEB_DEPS))
 
 include $(TEST_DIR)/tests.mk
