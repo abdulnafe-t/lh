@@ -4,6 +4,12 @@
 
 TEST_TARGET := $(TEST_DIR)/$(TARGET_NAME)_tests
 
+# --- Test settings ------------------------------------------------------------
+
+ifneq ($(MAKE_TERMOUT),)
+TEST_FLAGS := --colour-mode=ansi
+endif
+
 # --- Files & directories ------------------------------------------------------
 
 TEST_SRC := $(shell find $(TEST_DIR) -name "*.test.cpp")
@@ -23,7 +29,7 @@ TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
 
 ## Run the test suite. Requires Catch2 on the system
 test: $(TEST_TARGET)
-	./$(TEST_TARGET)
+	./$(TEST_TARGET) $(TEST_FLAGS)
 
 $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
 $(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ)
