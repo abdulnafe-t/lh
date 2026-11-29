@@ -21,7 +21,7 @@ TEMP_TEST_DEPS := $(TEST_OBJ:.o=.Td)
 
 # --- Test ---------------------------------------------------------------------
 
-## Run the lh test suite. Requires Catch2 as a shared library
+## Run the test suite. Requires Catch2 as a shared library
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
