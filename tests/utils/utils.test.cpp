@@ -15,3 +15,9 @@ TEST_CASE(
       CHECK(Utils::split_line("A B C", ",")
             == std::vector<std::string_view> {"A B C"});
 }
+
+TEST_CASE("Utils::split_line filters out empty fields.") {
+      CHECK(Utils::split_line("A     B C")
+            == std::vector<std::string_view> {"A", "B", "C"});
+}
+
