@@ -1,0 +1,96 @@
+Language: Cpp
+
+IndentWidth: 6
+ContinuationIndentWidth: 0
+ConstructorInitializerIndentWidth: 2
+AccessModifierOffset: -6
+ColumnLimit: 80
+UseTab: Never
+
+AlignAfterOpenBracket: true
+AlwaysBreakTemplateDeclarations: true
+
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortBlocksOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true     # case N: XXX
+AllowShortCaseExpressionOnASingleLine: true  # case N -> XXX
+AllowShortLambdasOnASingleLine: Empty
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+SpaceBeforeCpp11BracedList: true
+SpaceAfterTemplateKeyword: false
+SpaceAfterOperatorKeyword: true
+RemoveEmptyLinesInUnwrappedLines: true
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterFunctionDefinitionName: false
+  AfterForeachMacros: true
+  AfterFunctionDeclarationName: false
+  AfterIfMacros: true
+  AfterOverloadedOperator: true
+SpaceBeforeSquareBrackets: false
+SpaceBeforeRangeBasedForLoopColon: true
+
+NamespaceIndentation: All
+IndentCaseLabels: false
+LambdaBodyIndentation: Signature
+
+WrapNamespaceBodyWithEmptyLines: Never
+FixNamespaceComments: false
+CompactNamespaces: false
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+ AfterNamespace: false
+ AfterStruct: false
+ AfterClass: false
+ AfterFunction: false
+ SplitEmptyFunction: false
+ SplitEmptyRecord: false
+ SplitEmptyNamespace: false
+ BeforeCatch: true
+ BeforeElse: false
+  
+AlignConsecutiveAssignments:
+  Enabled: true
+  PadOperators: true
+AlignConsecutiveDeclarations: Consecutive
+AlignOperands: Align
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AlignCaseColons: false
+
+EmptyLineAfterAccessModifier: Never
+EmptyLineBeforeAccessModifier: Always
+
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+
+SortIncludes: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^".*"'
+    Priority: 1
+  - Regex: '^<.*>'
+    Priority: 2
+
+RequiresClausePosition: OwnLineWithBrace
+IndentRequiresClause: false
+RequiresExpressionIndentation: Keyword
+AllowShortCompoundRequirementOnASingleLine: false
+
+BreakBeforeConceptDeclarations: Always
+
+BreakBinaryOperations:
+  Default: Never
+  PerOperator:
+    - Operators: ['|']
+      Style: OnePerLine
+BreakBeforeBinaryOperators: NonAssignment
+
+KeepFormFeed: true
