@@ -9,7 +9,7 @@ TARGET_NAME := lh
 CXX := clang++
 
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
--Wconversion -Wsign-conversion -Wnrvo -Wno-braced-scalar-init
+-Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
 
 ifneq ($(MAKE_TERMERR),)
 BASE_CXXFLAGS += -fdiagnostics-color=always
