@@ -1,0 +1,7 @@
+bin/
+debug/
+data/
+test-build/
+.cache/
+.cppcheck/
+compile_commands.json
