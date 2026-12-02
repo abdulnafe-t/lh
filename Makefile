@@ -20,6 +20,7 @@ REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
 DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
+CDB_FLAGS = -MJ "$(@:.o=.json)"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
@@ -32,6 +33,8 @@ SRC_DIR  := src
 REL_DIR  := bin
 DEB_DIR  := debug
 TEST_DIR := tests
+
+CDB := compile_commands.json
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
@@ -77,7 +80,7 @@ all: release test
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
-$(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS)
+$(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
 $(MESSAGE) Compiled "$@"
 endef
 
@@ -88,6 +91,11 @@ endef
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 $(MESSAGE) Linked "$@"
+$(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter	\
+%.o %.a,$^)) > "$(dir $@)"/$(CDB))
+$(MESSAGE) Generated "$(dir $@)"$(CDB)
+$(shell ln -fsr $(addprefix "$(dir $@)",$(CDB)) .)
+$(MESSAGE) "Updated top-level" $(CDB)
 endef
 
 # --- Macros -------------------------------------------------------------------
@@ -169,6 +177,8 @@ clean:
 	@$(MESSAGE) Removed "$(REL_DIR)"
 	@$(RM) -r -- $(DEB_DIR)
 	@$(MESSAGE) Removed "$(DEB_DIR)"
+	@$(RM) -r -- $(CDB)
+	@$(MESSAGE) Removed "$(CDB)"
 
 # --- Help ---------------------------------------------------------------------
 
