@@ -16,7 +16,7 @@ BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 
 ifneq ($(MAKE_TERMERR),)
 BASE_CXXFLAGS += -fdiagnostics-color=always
-$(info NOTE: using -fdiagnostics-color=always)
+$(info NOTE: using '-fdiagnostics-color=always')
 endif
 
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
@@ -69,12 +69,12 @@ CDB := compile_commands.json
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
-$(info NOTE: using --jobs=$(shell nproc))
+$(info NOTE: using '--jobs=$(shell nproc)')
 endif
 
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
-$(info NOTE: using --output-sync=target)
+$(info NOTE: using '--output-sync=target')
 endif
 
 MAKEFLAGS += --no-builtin-rules
@@ -100,7 +100,7 @@ $(CDB):
 
 define COMPILE
 $(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
-$(info Compiled $@)
+$(info Compiled '$@')
 endef
 
 define POSTCOMPILE
@@ -111,15 +111,17 @@ endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
-$(info Linked $@)
+$(info Linked '$@')
 endef
 
 define POSTLINK
-$(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	\
-%.a,$^)) > "$(dir $@)"$(CDB))
-$(info Generated $(dir $@)$(CDB))
+$(shell sed -e '1s/^/[\n/' \
+            -e '$$s/,$$/\n]/' \
+	    $(patsubst %.o,%.json,$(filter %.o %.a,$^)) \
+            > "$(dir $@)"$(CDB))
+$(info Generated '$(dir $@)$(CDB)')
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
-$(info Top-level $(CDB) now points to $(dir $@)$(CDB))
+$(info Top-level $(CDB) now points to '$(dir $@)$(CDB)')
 touch "$@"
 endef
 
@@ -171,7 +173,7 @@ $(eval $(call BUILD,WIN_DEB))
 
 %/:
 	@mkdir -p "$@"
-	$(info Created $@)
+	$(info Created '$@')
 
 # --- Run ----------------------------------------------------------------------
 
