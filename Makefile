@@ -140,11 +140,9 @@ $($(1)_DIR)/$(CDB):
 endef
 
 define REMOVE
-if [ -e "$(1)" ] || [ -L "$(1)" ]; then \
-	$(RM) -r -- "$(1)" && echo Removed "$(1)"; \
-else \
-	echo Nothing to do for "$(1)": it doesn’t exist ; \
-fi
+$(if $(wildcard $(1)),
+$(RM) -r -- "$(1)"
+$(info Removed '$(1)'))
 endef
 
 # --- Build --------------------------------------------------------------------
@@ -194,16 +192,13 @@ run-debug: $(DEB_TARGET)
 install: $(INS_TARGET)
 
 $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
-		echo Installed "$(INS_TARGET)"
+	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)"
+	$(info Installed '$(INS_TARGET)')
 
 ## Uninstall this program
 uninstall:
-	@if [ -e "$(INS_TARGET)" ]; then \
-		$(RM) -- "$(INS_TARGET)" && echo Removed "$(INS_TARGET)"; \
-	else \
-		echo Nothing to do for "$(INS_TARGET)": not installed ; \
-	fi
+	@$(if $(wildcard $(INS_TARGET)), \
+	$(call REMOVE,$(INS_TARGET)))
 
 # --- Clean --------------------------------------------------------------------
 
