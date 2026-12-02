@@ -79,6 +79,8 @@ MAKEFLAGS += --no-builtin-rules
 ## Compile this program and run its test suite
 all: release test
 
+$(CDB):
+
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
@@ -110,7 +112,7 @@ MESSAGE := printf '  %s %s\n'
 release: $(REL_TARGET)
 
 $(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
+$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) $(REL_DIR)/$(CDB) $(CDB) | $$(dir $$@)
 	@$(LINK)
 
 $(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
@@ -122,13 +124,15 @@ $(REL_DEPS):
 
 $(REL_CDBS):
 
+$(REL_DIR)/$(CDB):
+
 # --- Debug build --------------------------------------------------------------
 
 ## Build in debug mode
 debug: $(DEB_TARGET)
 
 $(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
+$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) $(DEB_DIR)/$(CDB) $(CDB) | $$(dir $$@)
 	@$(LINK)
 
 $(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
@@ -139,6 +143,8 @@ $(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d $(DEB_DIR)/%.json Makefile | $$(
 $(DEB_DEPS):
 
 $(DEB_CDBS):
+
+$(DEB_DIR)/$(CDB):
 
 # --- Directories --------------------------------------------------------------
 
