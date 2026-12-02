@@ -102,49 +102,37 @@ $(shell ln -fsr $(addprefix "$(dir $@)",$(CDB)) .)
 $(MESSAGE) "Updated top-level" $(CDB)
 endef
 
+define BUILD
+$($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
+$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) $(CDB) | $$$$(dir $$$$@)
+	@$$(LINK)
+
+$($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
+$($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d $($(1)_DIR)/%.json Makefile | $$$$(dir $$$$@)
+	@$$(COMPILE)
+	@$$(POSTCOMPILE)
+
+$($(1)_DEPS):
+
+$($(1)_CDBS):
+
+$($(1)_DIR)/$(CDB):
+endef
+
 # --- Macros -------------------------------------------------------------------
 
 MESSAGE := printf '  %s %s\n'
 
-# --- Release build ------------------------------------------------------------
+# --- Build --------------------------------------------------------------------
 
 ## Build in release mode
 release: $(REL_TARGET)
 
-$(REL_TARGET): BUILDFLAGS = $(REL_FLAGS)
-$(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) $(REL_DIR)/$(CDB) $(CDB) | $$(dir $$@)
-	@$(LINK)
-
-$(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
-$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d $(REL_DIR)/%.json Makefile | $$(dir $$@)
-	@$(COMPILE)
-	@$(POSTCOMPILE)
-
-$(REL_DEPS):
-
-$(REL_CDBS):
-
-$(REL_DIR)/$(CDB):
-
-# --- Debug build --------------------------------------------------------------
-
 ## Build in debug mode
 debug: $(DEB_TARGET)
 
-$(DEB_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) $(DEB_DIR)/$(CDB) $(CDB) | $$(dir $$@)
-	@$(LINK)
-
-$(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d $(DEB_DIR)/%.json Makefile | $$(dir $$@)
-	@$(COMPILE)
-	@$(POSTCOMPILE)
-
-$(DEB_DEPS):
-
-$(DEB_CDBS):
-
-$(DEB_DIR)/$(CDB):
+$(eval $(call BUILD,REL))
+$(eval $(call BUILD,DEB))
 
 # --- Directories --------------------------------------------------------------
 
