@@ -27,12 +27,27 @@ DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
 CPPFLAGS += -I$(SRC_DIR)
 
+WIN_REL_TRIPLE   ?= x86_64-w64-mingw32
+WIN_REL_CXXFLAGS ?= --target=$(WIN_REL_TRIPLE)
+WIN_REL_LDFLAGS  ?= -static -pthread
+
+WIN_REL_FLAGS := $(DEB_FLAGS) $(WIN_REL_CXXFLAGS)
+
+WIN_DEB_TRIPLE   ?= x86_64-w64-mingw32
+WIN_DEB_CXXFLAGS ?= --target=$(WIN_DEB_TRIPLE)
+WIN_DEB_LDFLAGS  ?= -static -pthread
+
+WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_DEB_CXXFLAGS)
+
 # --- Files & directories ------------------------------------------------------
 
 SRC_DIR  := src
 REL_DIR  := bin
 DEB_DIR  := debug
 TEST_DIR := tests
+
+WIN_REL_DIR := win32
+WIN_DEB_DIR := win32-debug
 
 CDB := compile_commands.json
 
@@ -48,6 +63,16 @@ DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
 DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
 DEB_CDBS    := $(DEB_OBJECTS:.o=.json)
+
+WIN_REL_TARGET  := $(WIN_REL_DIR)/$(TARGET_NAME).exe
+WIN_REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(WIN_REL_DIR)/%.o,$(SOURCES))
+WIN_REL_DEPS    := $(WIN_REL_OBJECTS:.o=.d)
+WIN_REL_CDBS    := $(WIN_REL_OBJECTS:.o=.json)
+
+WIN_DEB_TARGET  := $(WIN_DEB_DIR)/$(TARGET_NAME).exe
+WIN_DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(WIN_DEB_DIR)/%.o,$(SOURCES))
+WIN_DEB_DEPS    := $(WIN_DEB_OBJECTS:.o=.d)
+WIN_DEB_CDBS    := $(WIN_DEB_OBJECTS:.o=.json)
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -69,7 +94,8 @@ MAKEFLAGS += --no-builtin-rules
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean debug release run-release run-debug install uninstall
+.PHONY: all run clean debug release run-release run-debug install uninstall	\
+win32 win32-debug
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
@@ -152,6 +178,22 @@ debug: $(DEB_TARGET)
 
 $(eval $(call BUILD,DEB))
 
+## Cross-compile for 64-bit Windows (needs MinGW-w64)
+win32: $(WIN_REL_TARGET)
+
+$(WIN_REL_TARGET): LDFLAGS += $(WIN_REL_LDFLAGS)
+$(WIN_REL_TARGET): LDLIBS += -lstdc++exp
+
+$(eval $(call BUILD,WIN_REL))
+
+## Cross-compile for 64-bit Windows with debug symbols
+win32-debug: $(WIN_DEB_TARGET)
+
+$(WIN_DEB_TARGET): LDFLAGS += $(WIN_DEB_LDFLAGS)
+$(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
+
+$(eval $(call BUILD,WIN_DEB))
+
 # --- Directories --------------------------------------------------------------
 
 %/:
@@ -193,6 +235,8 @@ uninstall:
 clean:
 	@$(call REMOVE,$(REL_DIR))
 	@$(call REMOVE,$(DEB_DIR))
+	@$(call REMOVE,$(WIN_REL_DIR))
+	@$(call REMOVE,$(WIN_DEB_DIR))
 	@$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
@@ -235,6 +279,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(wildcard $(REL_DEPS) $(DEB_DEPS))
+include $(wildcard $(REL_DEPS) $(DEB_DEPS) $(WIN_REL_DEPS) $(WIN_DEB_DEPS))
 
 include $(TEST_DIR)/tests.mk
