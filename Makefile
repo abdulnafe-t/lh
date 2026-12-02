@@ -54,25 +54,17 @@ CDB := compile_commands.json
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
-REL_TARGET  := $(REL_DIR)/$(TARGET_NAME)
-REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(REL_DIR)/%.o,$(SOURCES))
-REL_DEPS    := $(REL_OBJECTS:.o=.d)
-REL_CDBS    := $(REL_OBJECTS:.o=.json)
+define PREPARE
+$(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)
+$(1)_OBJECTS := $$(patsubst $(SRC_DIR)/%.cpp,$($(1)_DIR)/%.o,$(SOURCES))
+$(1)_DEPS    := $$($(1)_OBJECTS:.o=.d)
+$(1)_CDBS    := $$($(1)_OBJECTS:.o=.json)
+endef
 
-DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
-DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
-DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
-DEB_CDBS    := $(DEB_OBJECTS:.o=.json)
-
-WIN_REL_TARGET  := $(WIN_REL_DIR)/$(TARGET_NAME).exe
-WIN_REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(WIN_REL_DIR)/%.o,$(SOURCES))
-WIN_REL_DEPS    := $(WIN_REL_OBJECTS:.o=.d)
-WIN_REL_CDBS    := $(WIN_REL_OBJECTS:.o=.json)
-
-WIN_DEB_TARGET  := $(WIN_DEB_DIR)/$(TARGET_NAME).exe
-WIN_DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(WIN_DEB_DIR)/%.o,$(SOURCES))
-WIN_DEB_DEPS    := $(WIN_DEB_OBJECTS:.o=.d)
-WIN_DEB_CDBS    := $(WIN_DEB_OBJECTS:.o=.json)
+$(eval $(call PREPARE,REL))
+$(eval $(call PREPARE,DEB))
+$(eval $(call PREPARE,WIN_REL))
+$(eval $(call PREPARE,WIN_DEB))
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
