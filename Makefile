@@ -16,6 +16,7 @@ BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 
 ifneq ($(MAKE_TERMERR),)
 BASE_CXXFLAGS += -fdiagnostics-color=always
+$(info NOTE: using -fdiagnostics-color=always)
 endif
 
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
@@ -68,10 +69,12 @@ CDB := compile_commands.json
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
+$(info NOTE: using --jobs=$(shell nproc))
 endif
 
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
+$(info NOTE: using --output-sync=target)
 endif
 
 MAKEFLAGS += --no-builtin-rules
@@ -97,7 +100,7 @@ $(CDB):
 
 define COMPILE
 $(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
-$(MESSAGE) Compiled "$@"
+$(info Compiled $@)
 endef
 
 define POSTCOMPILE
@@ -108,15 +111,15 @@ endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
-$(MESSAGE) Linked "$@"
+$(info Linked $@)
 endef
 
 define POSTLINK
 $(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	\
 %.a,$^)) > "$(dir $@)"$(CDB))
-$(MESSAGE) Generated "$(dir $@)"$(CDB)
+$(info Generated $(dir $@)$(CDB))
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
-$(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)"$(CDB)
+$(info Top-level $(CDB) now points to $(dir $@)$(CDB))
 touch "$@"
 endef
 
@@ -138,15 +141,11 @@ endef
 
 define REMOVE
 if [ -e "$(1)" ] || [ -L "$(1)" ]; then \
-$(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)"; \
+	$(RM) -r -- "$(1)" && echo Removed "$(1)"; \
 else \
-$(MESSAGE) "Nothing to be done for $(1):" "it doesn’t exist" ; \
+	echo Nothing to do for "$(1)": it doesn’t exist ; \
 fi
 endef
-
-# --- Macros -------------------------------------------------------------------
-
-MESSAGE := printf '  %s %s\n'
 
 # --- Build --------------------------------------------------------------------
 
@@ -173,7 +172,8 @@ $(eval $(call BUILD,WIN_DEB))
 # --- Directories --------------------------------------------------------------
 
 %/:
-	@mkdir -p "$@" && $(MESSAGE) Created "$@"
+	@mkdir -p "$@"
+	$(info Created $@)
 
 # --- Run ----------------------------------------------------------------------
 
@@ -195,14 +195,14 @@ install: $(INS_TARGET)
 
 $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
 	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
-		$(MESSAGE) "Installed" "$(INS_TARGET)"
+		echo Installed "$(INS_TARGET)"
 
 ## Uninstall this program
 uninstall:
 	@if [ -e "$(INS_TARGET)" ]; then \
-		$(RM) -- "$(INS_TARGET)" && $(MESSAGE) Removed "$(INS_TARGET)"; \
+		$(RM) -- "$(INS_TARGET)" && echo Removed "$(INS_TARGET)"; \
 	else \
-		$(MESSAGE) "$(INS_TARGET)" "Not installed" ; \
+		echo Nothing to do for "$(INS_TARGET)": not installed ; \
 	fi
 
 # --- Clean --------------------------------------------------------------------
