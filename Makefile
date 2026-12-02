@@ -89,8 +89,9 @@ $(MESSAGE) Compiled "$@"
 endef
 
 define POSTCOMPILE
-mv -f "$(@:.o=.Td)" "$(@:.o=.d)" && touch "$@"
-mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" && touch "$@"
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)"
+mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)"
+touch "$@"
 endef
 
 define LINK
@@ -102,8 +103,10 @@ define POSTLINK
 $(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	\
 %.a,$^)) > "$(dir $@)"$(CDB))
 $(MESSAGE) Generated "$(dir $@)"$(CDB)
+
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
 $(MESSAGE) "Updated top-level" $(CDB)
+
 touch "$@"
 endef
 
