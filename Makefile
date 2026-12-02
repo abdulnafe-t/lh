@@ -42,10 +42,12 @@ SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 REL_TARGET  := $(REL_DIR)/$(TARGET_NAME)
 REL_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(REL_DIR)/%.o,$(SOURCES))
 REL_DEPS    := $(REL_OBJECTS:.o=.d)
+REL_CDBS    := $(REL_OBJECTS:.o=.json)
 
 DEB_TARGET  := $(DEB_DIR)/$(TARGET_NAME)
 DEB_OBJECTS := $(patsubst $(SRC_DIR)/%.cpp,$(DEB_DIR)/%.o,$(SOURCES))
 DEB_DEPS    := $(DEB_OBJECTS:.o=.d)
+DEB_CDBS    := $(DEB_OBJECTS:.o=.json)
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -112,11 +114,13 @@ $(REL_TARGET): $(REL_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
 $(REL_DIR)/%.o: BUILDFLAGS = $(REL_FLAGS)
-$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d Makefile | $$(dir $$@)
+$(REL_DIR)/%.o: $(SRC_DIR)/%.cpp $(REL_DIR)/%.d $(REL_DIR)/%.json Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
 $(REL_DEPS):
+
+$(REL_CDBS):
 
 # --- Debug build --------------------------------------------------------------
 
@@ -128,11 +132,13 @@ $(DEB_TARGET): $(DEB_OBJECTS) $(SRC_DIRS) | $$(dir $$@)
 	@$(LINK)
 
 $(DEB_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d Makefile | $$(dir $$@)
+$(DEB_DIR)/%.o: $(SRC_DIR)/%.cpp $(DEB_DIR)/%.d $(DEB_DIR)/%.json Makefile | $$(dir $$@)
 	@$(COMPILE)
 	@$(POSTCOMPILE)
 
 $(DEB_DEPS):
+
+$(DEB_CDBS):
 
 # --- Directories --------------------------------------------------------------
 
