@@ -125,6 +125,14 @@ $($(1)_CDBS):
 $($(1)_DIR)/$(CDB):
 endef
 
+define REMOVE
+if [ -e "$(1)" ] || [ -L "$(1)" ]; then \
+$(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)"; \
+else \
+$(MESSAGE) "Nothing to be done for $(1):" "it doesn’t exist" ; \
+fi
+endef
+
 # --- Macros -------------------------------------------------------------------
 
 MESSAGE := printf '  %s %s\n'
@@ -180,12 +188,9 @@ uninstall:
 
 ## Remove build artifacts for release, debug, and tests
 clean:
-	@$(RM) -r -- $(REL_DIR)
-	@$(MESSAGE) Removed "$(REL_DIR)"
-	@$(RM) -r -- $(DEB_DIR)
-	@$(MESSAGE) Removed "$(DEB_DIR)"
-	@$(RM) -r -- $(CDB)
-	@$(MESSAGE) Removed "$(CDB)"
+	@$(call REMOVE,$(REL_DIR))
+	@$(call REMOVE,$(DEB_DIR))
+	@$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
 

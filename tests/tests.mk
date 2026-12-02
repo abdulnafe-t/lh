@@ -51,7 +51,6 @@ clean: clean-tests
 
 ## Clean up the tests subdirectory. Part of "make clean"
 clean-tests:
-	@$(RM) -r -- "$(TEST_BUILD_DIR)"
-	@$(MESSAGE) Removed "$(TEST_BUILD_DIR)"
+	@$(call REMOVE,$(TEST_BUILD_DIR))
 
 include $(wildcard $(TEST_DEPS))
