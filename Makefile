@@ -20,7 +20,7 @@ REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
 
 DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
-CDB_FLAGS = -MJ "$(@:.o=.json)"
+CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
@@ -90,6 +90,7 @@ endef
 
 define POSTCOMPILE
 mv -f "$(@:.o=.Td)" "$(@:.o=.d)" && touch "$@"
+mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" && touch "$@"
 endef
 
 define LINK
@@ -103,6 +104,7 @@ $(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	
 $(MESSAGE) Generated "$(dir $@)"$(CDB)
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
 $(MESSAGE) "Updated top-level" $(CDB)
+touch "$@"
 endef
 
 define BUILD
