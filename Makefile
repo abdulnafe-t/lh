@@ -105,7 +105,7 @@ $(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	
 $(MESSAGE) Generated "$(dir $@)"$(CDB)
 
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
-$(MESSAGE) "Updated top-level" $(CDB)
+$(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)"$(CDB)
 
 touch "$@"
 endef
