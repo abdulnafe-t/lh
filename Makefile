@@ -9,6 +9,8 @@ TARGET_NAME := lh
 CXX := clang++
 LDFLAGS += -fuse-ld=lld
 
+CPPFLAGS += -I$(SRC_DIR)
+
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
 
@@ -25,19 +27,11 @@ CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-CPPFLAGS += -I$(SRC_DIR)
+WIN_LDFLAGS  += -static -pthread
+WIN_CXXFLAGS += --target=x86_64-w64-mingw32
 
-WIN_REL_TRIPLE   ?= x86_64-w64-mingw32
-WIN_REL_CXXFLAGS ?= --target=$(WIN_REL_TRIPLE)
-WIN_REL_LDFLAGS  ?= -static -pthread
-
-WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_REL_CXXFLAGS)
-
-WIN_DEB_TRIPLE   ?= x86_64-w64-mingw32
-WIN_DEB_CXXFLAGS ?= --target=$(WIN_DEB_TRIPLE)
-WIN_DEB_LDFLAGS  ?= -static -pthread
-
-WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_DEB_CXXFLAGS)
+WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
+WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
 
 # --- Files & directories ------------------------------------------------------
 
@@ -49,7 +43,9 @@ TEST_DIR := tests
 WIN_REL_DIR := win32
 WIN_DEB_DIR := win32-debug
 
-CDB := compile_commands.json
+PREFIX     ?= $(HOME)/.local
+INS_DIR    := $(PREFIX)/bin
+INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
@@ -66,9 +62,7 @@ $(eval $(call PREPARE,DEB))
 $(eval $(call PREPARE,WIN_REL))
 $(eval $(call PREPARE,WIN_DEB))
 
-PREFIX     ?= $(HOME)/.local
-INS_DIR    := $(PREFIX)/bin
-INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
+CDB := compile_commands.json
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -121,10 +115,8 @@ define POSTLINK
 $(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	\
 %.a,$^)) > "$(dir $@)"$(CDB))
 $(MESSAGE) Generated "$(dir $@)"$(CDB)
-
 $(shell ln -fsr "$(dir $@)"$(CDB) .)
 $(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)"$(CDB)
-
 touch "$@"
 endef
 
@@ -140,9 +132,7 @@ $($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d $($(1)_DIR)/%.json Makefile | 
 	@$$(POSTCOMPILE)
 
 $($(1)_DEPS):
-
 $($(1)_CDBS):
-
 $($(1)_DIR)/$(CDB):
 endef
 
@@ -162,28 +152,22 @@ MESSAGE := printf '  %s %s\n'
 
 ## Build in release mode
 release: $(REL_TARGET)
-
 $(eval $(call BUILD,REL))
 
 ## Build in debug mode
 debug: $(DEB_TARGET)
-
 $(eval $(call BUILD,DEB))
 
 ## Cross-compile for 64-bit Windows (needs MinGW-w64)
 win32: $(WIN_REL_TARGET)
-
-$(WIN_REL_TARGET): LDFLAGS += $(WIN_REL_LDFLAGS)
+$(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_REL_TARGET): LDLIBS += -lstdc++exp
-
 $(eval $(call BUILD,WIN_REL))
 
 ## Cross-compile for 64-bit Windows with debug symbols
 win32-debug: $(WIN_DEB_TARGET)
-
-$(WIN_DEB_TARGET): LDFLAGS += $(WIN_DEB_LDFLAGS)
+$(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
-
 $(eval $(call BUILD,WIN_DEB))
 
 # --- Directories --------------------------------------------------------------
