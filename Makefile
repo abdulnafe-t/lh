@@ -95,10 +95,13 @@ endef
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 $(MESSAGE) Linked "$@"
-$(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter	\
-%.o %.a,$^)) > "$(dir $@)"/$(CDB))
+endef
+
+define POSTLINK
+$(shell sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o	\
+%.a,$^)) > "$(dir $@)"$(CDB))
 $(MESSAGE) Generated "$(dir $@)"$(CDB)
-$(shell ln -fsr $(addprefix "$(dir $@)",$(CDB)) .)
+$(shell ln -fsr "$(dir $@)"$(CDB) .)
 $(MESSAGE) "Updated top-level" $(CDB)
 endef
 
@@ -106,6 +109,7 @@ define BUILD
 $($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
 $($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) $(CDB) | $$$$(dir $$$$@)
 	@$$(LINK)
+	@$$(POSTLINK)
 
 $($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
 $($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d $($(1)_DIR)/%.json Makefile | $$$$(dir $$$$@)
@@ -128,10 +132,11 @@ MESSAGE := printf '  %s %s\n'
 ## Build in release mode
 release: $(REL_TARGET)
 
+$(eval $(call BUILD,REL))
+
 ## Build in debug mode
 debug: $(DEB_TARGET)
 
-$(eval $(call BUILD,REL))
 $(eval $(call BUILD,DEB))
 
 # --- Directories --------------------------------------------------------------
