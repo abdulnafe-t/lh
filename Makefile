@@ -76,7 +76,7 @@ endif
 
 MAKEFLAGS += --no-builtin-rules
 
-## Set this to 1 to get verbose output: ‘make V=1 all’
+## Set this variable non-empty to get verbose output, e.g. ‘make V=1 all’
 V :=
 
 # ==============================================================================
