@@ -36,13 +36,15 @@ test: $(TEST_TARGET)
 
 $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
 $(TEST_TARGET): BUILDFLAGS = $(DEB_FLAGS)
-$(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS) $(TEST_BUILD_DIR)/$(CDB) | $(CDB)
+$(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
+$(TEST_TARGET): $(TEST_BUILD_DIR)/$(CDB) | $(CDB)
 	$(LINK)
 	$(POSTLINK)
 
 $(TEST_BUILD_DIR)/%.o: CPPFLAGS   += -Itests
 $(TEST_BUILD_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
-$(TEST_BUILD_DIR)/%.o: $(TEST_DIR)/%.cpp $(TEST_BUILD_DIR)/%.d $(TEST_BUILD_DIR)/%.json Makefile $(TEST_DIR)/tests.mk | $$(dir $$@)
+$(TEST_BUILD_DIR)/%.o: $(TEST_DIR)/%.cpp $(TEST_BUILD_DIR)/%.d Makefile	\
+$(TEST_BUILD_DIR)/%.json $(TEST_DIR)/tests.mk | $$(dir $$@)
 	$(COMPILE)
 	$(POSTCOMPILE)
 

@@ -125,12 +125,15 @@ endef
 
 define BUILD
 $($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
+$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) \
+$($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
 	$$(LINK)
 	$$(POSTLINK)
 
 $($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d $($(1)_DIR)/%.json Makefile | $$$$(dir $$$$@)
+$($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp           \
+$($(1)_DIR)/%.d Makefile                    \
+$($(1)_DIR)/%.json | $$$$(dir $$$$@)
 	$$(COMPILE)
 	$$(POSTCOMPILE)
 
