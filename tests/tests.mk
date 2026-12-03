@@ -35,9 +35,10 @@ test: $(TEST_TARGET)
 	./$(TEST_TARGET) $(TEST_FLAGS)
 
 $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
-$(TEST_TARGET): $(TEST_OBJ) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
-	@$(LINK)
-	@$(POSTLINK)
+$(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS) $(TEST_BUILD_DIR)/$(CDB) $(CDB)
+$(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
+	$(LINK)
+	$(POSTLINK)
 
 $(TEST_BUILD_DIR)/%.o: CPPFLAGS   += -Itests
 $(TEST_BUILD_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
@@ -52,6 +53,6 @@ clean: clean-tests
 
 ## Clean up the tests subdirectory. Part of "make clean"
 clean-tests:
-	@$(call REMOVE,$(TEST_BUILD_DIR))
+	$(call REMOVE,$(TEST_BUILD_DIR))
 
 include $(wildcard $(TEST_DEPS))

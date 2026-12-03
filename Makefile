@@ -16,7 +16,6 @@ BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 
 ifneq ($(MAKE_TERMERR),)
 BASE_CXXFLAGS += -fdiagnostics-color=always
-$(info NOTE: using '-fdiagnostics-color=always')
 endif
 
 REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
@@ -69,15 +68,16 @@ CDB := compile_commands.json
 
 ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
-$(info NOTE: using '--jobs=$(shell nproc)')
 endif
 
 ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
-$(info NOTE: using '--output-sync=target')
 endif
 
 MAKEFLAGS += --no-builtin-rules
+
+## Set this to 1 to get verbose output: ‘make V=1 all’
+V :=
 
 # ==============================================================================
 # === Rules
@@ -89,9 +89,11 @@ win32 win32-debug
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
+$(V).SILENT:
+
 .DEFAULT_GOAL := release
 
-## Compile this program and run its test suite
+## Compile lh and run its test suite
 all: release test
 
 $(CDB):
@@ -128,13 +130,13 @@ endef
 define BUILD
 $($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
 $($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) $(CDB) | $$$$(dir $$$$@)
-	@$$(LINK)
-	@$$(POSTLINK)
+	$$(LINK)
+	$$(POSTLINK)
 
 $($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
 $($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d $($(1)_DIR)/%.json Makefile | $$$$(dir $$$$@)
-	@$$(COMPILE)
-	@$$(POSTCOMPILE)
+	$$(COMPILE)
+	$$(POSTCOMPILE)
 
 $($(1)_DEPS):
 $($(1)_CDBS):
@@ -172,7 +174,7 @@ $(eval $(call BUILD,WIN_DEB))
 # --- Directories --------------------------------------------------------------
 
 %/:
-	@mkdir -p "$@"
+	mkdir -p "$@"
 	$(info Created '$@')
 
 # --- Run ----------------------------------------------------------------------
@@ -194,23 +196,23 @@ run-debug: $(DEB_TARGET)
 install: $(INS_TARGET)
 
 $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	@install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)"
+	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)"
 	$(info Installed '$(INS_TARGET)')
 
 ## Uninstall this program
 uninstall:
-	@$(if $(wildcard $(INS_TARGET)), \
+	$(if $(wildcard $(INS_TARGET)), \
 	$(call REMOVE,$(INS_TARGET)))
 
 # --- Clean --------------------------------------------------------------------
 
 ## Remove build artifacts for release, debug, and tests
 clean:
-	@$(call REMOVE,$(REL_DIR))
-	@$(call REMOVE,$(DEB_DIR))
-	@$(call REMOVE,$(WIN_REL_DIR))
-	@$(call REMOVE,$(WIN_DEB_DIR))
-	@$(call REMOVE,$(CDB))
+	$(call REMOVE,$(REL_DIR))
+	$(call REMOVE,$(DEB_DIR))
+	$(call REMOVE,$(WIN_REL_DIR))
+	$(call REMOVE,$(WIN_DEB_DIR))
+	$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
 
@@ -238,7 +240,7 @@ help:
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \
-		printf "make %s%*s%s ", col_on, -indent, $$1, col_off; \
+		printf "%s%*s%s ", col_on, -indent, $$1, col_off; \
 		n = split($$2, words, " "); \
 		line_length = ncol - indent; \
 		for (i = 1; i <= n; i++) { \
