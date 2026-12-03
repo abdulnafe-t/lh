@@ -88,11 +88,9 @@ V :=
 
 $(V).SILENT:
 
-.DEFAULT_GOAL := release
-
 .PHONY: all
 ## Compile lh and run its test suite
-all: release test
+all: debug test
 
 $(CDB):
 
@@ -184,9 +182,9 @@ $(eval $(call BUILD,WIN_DEB))
 
 # --- Run ----------------------------------------------------------------------
 
-## Equivalent to ‘make run-release’
-run: run-release
 .PHONY: run
+## Equivalent to ‘make run-debug’
+run: run-debug
 
 .PHONY: run-release
 ## Run the release build; build it first if necessary
@@ -200,16 +198,16 @@ run-debug: $(DEB_TARGET)
 
 # --- Install ------------------------------------------------------------------
 
-## Install the release build on the system; build it first if necessary
 .PHONY: install
+## Install the debug build on the system; build it first if necessary
 install: $(INS_TARGET)
 
-$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
+$(INS_TARGET): $(DEB_TARGET) | $$(dir $$@)
+	install -m 755 -- "$(DEB_TARGET)" "$(INS_TARGET)" && \
 	$(MESSAGE) Installed "$(INS_TARGET)"
 
-## Uninstall this program
 .PHONY: uninstall
+## Uninstall lh
 uninstall:
 	$(if $(wildcard $(INS_TARGET)), \
 	$(call REMOVE,$(INS_TARGET)))
