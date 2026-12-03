@@ -51,7 +51,7 @@ SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
 define PREPARE
-$(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)
+$(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)$(2)
 $(1)_OBJECTS := $$(patsubst $(SRC_DIR)/%.cpp,$($(1)_DIR)/%.o,$(SOURCES))
 $(1)_DEPS    := $$($(1)_OBJECTS:.o=.d)
 $(1)_CDBS    := $$($(1)_OBJECTS:.o=.json)
@@ -59,8 +59,8 @@ endef
 
 $(eval $(call PREPARE,REL))
 $(eval $(call PREPARE,DEB))
-$(eval $(call PREPARE,WIN_REL))
-$(eval $(call PREPARE,WIN_DEB))
+$(eval $(call PREPARE,WIN_REL,.exe))
+$(eval $(call PREPARE,WIN_DEB,.exe))
 
 CDB := compile_commands.json
 
