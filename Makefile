@@ -102,31 +102,32 @@ $(CDB):
 
 define COMPILE
 $(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
-$(info Compiled '$@')
 endef
 
 define POSTCOMPILE
-mv -f "$(@:.o=.Td)" "$(@:.o=.d)"
-mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)"
-touch "$@"
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)"       && \
+mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" && \
+touch "$@"                             && \
+$(MESSAGE) Compiled "$@"
 endef
 
 define LINK
 $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
-$(info Linked '$@')
 endef
 
 define POSTLINK
-sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o %.a,$^)) > "$(dir $@)"$(CDB)
-$(info Generated '$(dir $@)$(CDB)')
-ln -fsr "$(dir $@)"$(CDB) .
-$(info Top-level $(CDB) now points to '$(dir $@)$(CDB)')
-touch "$@"
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                               \
+$(patsubst %.o,%.json,$(filter %.o %.a,$^)) > "$(dir $@)"$(CDB) && \
+$(MESSAGE) Generated "$(dir $@)$(CDB)"                          && \
+ln -fsr "$(dir $@)"$(CDB) .                                     && \
+$(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)$(CDB)"   && \
+touch "$@"                                                      && \
+$(MESSAGE) Linked "$@"
 endef
 
 define BUILD
 $($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) $(CDB) | $$$$(dir $$$$@)
+$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) $($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
 	$$(LINK)
 	$$(POSTLINK)
 
@@ -142,8 +143,11 @@ endef
 
 define REMOVE
 $(if $(wildcard $(1)),
-$(RM) -r -- "$(1)"
-$(info Removed '$(1)'))
+$(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)")
+endef
+
+define MESSAGE
+printf '%s %s\n'
 endef
 
 # --- Build --------------------------------------------------------------------
@@ -171,8 +175,7 @@ $(eval $(call BUILD,WIN_DEB))
 # --- Directories --------------------------------------------------------------
 
 %/:
-	mkdir -p "$@"
-	$(info Created '$@')
+	mkdir -p "$@" && $(MESSAGE) Created "$@"
 
 # --- Run ----------------------------------------------------------------------
 
@@ -193,8 +196,8 @@ run-debug: $(DEB_TARGET)
 install: $(INS_TARGET)
 
 $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)"
-	$(info Installed '$(INS_TARGET)')
+	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
+	$(MESSAGE) Installed "$(INS_TARGET)"
 
 ## Uninstall this program
 uninstall:
