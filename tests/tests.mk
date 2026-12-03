@@ -27,10 +27,9 @@ TEST_CDBS := $(TEST_OBJECTS:.o=.json)
 # === Rules
 # ==============================================================================
 
-.PHONY: test clean-tests
-
 # --- Test ---------------------------------------------------------------------
 
+.PHONY: test
 ## Run the test suite. Requires Catch2 on the system
 test: $(TEST_TARGET)
 	"./$(TEST_TARGET)" $(TEST_FLAGS)
@@ -52,8 +51,10 @@ $(TEST_CDBS):
 $(TEST_BUILD_DIR)/$(CDB):
 
 # --- Clean --------------------------------------------------------------------
+
 clean: clean-tests
 
+.PHONY: clean-tests
 ## Clean up the tests subdirectory. Part of "make clean"
 clean-tests:
 	$(call REMOVE,$(TEST_BUILD_DIR))

@@ -83,9 +83,6 @@ V :=
 # === Rules
 # ==============================================================================
 
-.PHONY: all run clean debug release run-release run-debug install uninstall	\
-win32 win32-debug help
-
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
@@ -93,6 +90,7 @@ $(V).SILENT:
 
 .DEFAULT_GOAL := release
 
+.PHONY: all
 ## Compile lh and run its test suite
 all: release test
 
@@ -152,20 +150,24 @@ endef
 
 # --- Build --------------------------------------------------------------------
 
+.PHONY: release
 ## Build in release mode
 release: $(REL_TARGET)
 $(eval $(call BUILD,REL))
 
+.PHONY: debug
 ## Build in debug mode
 debug: $(DEB_TARGET)
 $(eval $(call BUILD,DEB))
 
+.PHONY: win32
 ## Cross-compile for 64-bit Windows (needs MinGW-w64)
 win32: $(WIN_REL_TARGET)
 $(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_REL_TARGET): LDLIBS += -lstdc++exp
 $(eval $(call BUILD,WIN_REL))
 
+.PHONY: win32-debug
 ## Cross-compile for 64-bit Windows with debug symbols
 win32-debug: $(WIN_DEB_TARGET)
 $(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
@@ -181,11 +183,14 @@ $(eval $(call BUILD,WIN_DEB))
 
 ## Equivalent to ‘make run-release’
 run: run-release
+.PHONY: run
 
+.PHONY: run-release
 ## Run the release build; build it first if necessary
 run-release: $(REL_TARGET)
 	"./$(REL_TARGET)"
 
+.PHONY: run-debug
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	"./$(DEB_TARGET)"
@@ -193,6 +198,7 @@ run-debug: $(DEB_TARGET)
 # --- Install ------------------------------------------------------------------
 
 ## Install the release build on the system; build it first if necessary
+.PHONY: install
 install: $(INS_TARGET)
 
 $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
@@ -200,12 +206,14 @@ $(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
 	$(MESSAGE) Installed "$(INS_TARGET)"
 
 ## Uninstall this program
+.PHONY: uninstall
 uninstall:
 	$(if $(wildcard $(INS_TARGET)), \
 	$(call REMOVE,$(INS_TARGET)))
 
 # --- Clean --------------------------------------------------------------------
 
+.PHONY: clean
 ## Remove build artifacts for release, debug, and tests
 clean:
 	$(call REMOVE,$(REL_DIR))
@@ -216,6 +224,7 @@ clean:
 
 # --- Help ---------------------------------------------------------------------
 
+.PHONY: help
 ## Show this help message
 help:
 	@echo "$$(tput bold)Available rules:$$(tput sgr0)"
