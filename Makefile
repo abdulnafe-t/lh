@@ -117,12 +117,9 @@ $(info Linked '$@')
 endef
 
 define POSTLINK
-$(shell sed -e '1s/^/[\n/' \
-            -e '$$s/,$$/\n]/' \
-	    $(patsubst %.o,%.json,$(filter %.o %.a,$^)) \
-            > "$(dir $@)"$(CDB))
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/' $(patsubst %.o,%.json,$(filter %.o %.a,$^)) > "$(dir $@)"$(CDB)
 $(info Generated '$(dir $@)$(CDB)')
-$(shell ln -fsr "$(dir $@)"$(CDB) .)
+ln -fsr "$(dir $@)"$(CDB) .
 $(info Top-level $(CDB) now points to '$(dir $@)$(CDB)')
 touch "$@"
 endef
