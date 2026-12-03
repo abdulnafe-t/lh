@@ -84,7 +84,7 @@ V :=
 # ==============================================================================
 
 .PHONY: all run clean debug release run-release run-debug install uninstall	\
-win32 win32-debug
+win32 win32-debug help
 
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
