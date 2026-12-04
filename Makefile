@@ -215,7 +215,7 @@ uninstall:
 # --- Clean --------------------------------------------------------------------
 
 .PHONY: clean
-## Remove build artifacts for release, debug, and tests
+## Remove all build artifacts
 clean:
 	$(call REMOVE,$(REL_DIR))
 	$(call REMOVE,$(DEB_DIR))
