@@ -28,13 +28,13 @@ namespace Utils {
 
             std::vector<std::filesystem::path> to_search;
             if (auto* xdg {std::getenv("XDG_CONFIG_HOME")}; xdg != nullptr) {
-                  const auto xdg_path {std::filesystem::path {xdg}};
+                  const std::filesystem::path xdg_path {xdg};
                   to_search.push_back(xdg_path / db_dir_name / file_name);
             }
 
             if (auto* home {std::getenv("HOME")}; home != nullptr) {
 
-                  const auto home_path {std::filesystem::path {home}};
+                  const std::filesystem::path home_path {home};
                   to_search.push_back(home_path / ".config" / db_dir_name
                                       / file_name);
                   to_search.push_back(home_path / file_name);

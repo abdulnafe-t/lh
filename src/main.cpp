@@ -30,14 +30,14 @@ int main(int argc, char* argv[]) {
        {.name = nullptr, .has_arg = 0, .flag = nullptr, .val = 0}}};
 
       try {
-            static constexpr auto default_iterations {10};
+            static constexpr auto default_iterations {10UZ};
             static constexpr auto default_language {"zh"s};
 
             auto iterations {default_iterations};
             auto language {default_language};
-            auto path {std::filesystem::path {}};
 
-            int ch;
+            int                   ch {};
+            std::filesystem::path path;
 
             while ((ch = getopt_long(argc, argv, "p:i:l:", long_options.data(),
                                      nullptr))

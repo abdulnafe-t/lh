@@ -22,10 +22,10 @@ public:
 
 TEST_CASE(
 "Given a valid DB, Backend’s public API returns the expected results.") {
-      auto fix {Backend_Fixture {}};
+      Backend_Fixture fix;
       fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
 
-      auto back {Backend {fix.db_path}};
+      Backend back {fix.db_path};
       CHECK(back.get_mistakes().empty());
 
       back.new_question();
@@ -40,10 +40,10 @@ TEST_CASE(
 TEST_CASE(
 "Repeated calls to Backend::new_question return non-null until the db "
 "is exhausted, then they return null.") {
-      auto fix {Backend_Fixture {}};
+      Backend_Fixture fix;
       fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
 
-      auto back {Backend {fix.db_path}};
+      Backend back {fix.db_path};
 
       CHECK(back.new_question());
       CHECK(!back.new_question());
@@ -52,19 +52,19 @@ TEST_CASE(
 
 TEST_CASE(
 "Backend::new_question throws when it detects an invalid line in the db") {
-      auto fix {Backend_Fixture {}};
+      Backend_Fixture fix;
       fix.fake_db << "One Two Three" << '\n' << "A B" << '\n' << std::flush;
 
-      auto back {Backend {fix.db_path}};
+      Backend back {fix.db_path};
 
       CHECK_THROWS(back.new_question());
 }
 
 TEST_CASE("Backend::test_answer stores mistakes.") {
-      auto fix {Backend_Fixture {}};
+      Backend_Fixture fix;
       fix.fake_db << "One Two Three" << '\n' << "A B C" << '\n' << std::flush;
 
-      auto back {Backend {fix.db_path}};
+      Backend back {fix.db_path};
 
       back.new_question();
       back.get_next_question();

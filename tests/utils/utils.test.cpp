@@ -101,7 +101,7 @@ public:
 };
 
 TEST_CASE("Utils::find_db searches XDG, then HOME/.config, then HOME.") {
-      auto fix {Find_DB_Fixture {}};
+      Find_DB_Fixture fix;
 
       const auto xdg_db {
       Find_DB_Fixture::create_db(fix.xdg / "lh/data/en.txt")};
@@ -117,7 +117,7 @@ TEST_CASE("Utils::find_db searches XDG, then HOME/.config, then HOME.") {
 }
 
 TEST_CASE("Utils::find_db throws when no DB matching the language is found.") {
-      auto fix {Find_DB_Fixture {}};
+      Find_DB_Fixture fix;
 
       Find_DB_Fixture::create_db(fix.home / "zh.txt");
 
@@ -126,7 +126,7 @@ TEST_CASE("Utils::find_db throws when no DB matching the language is found.") {
 
 TEST_CASE(
 "Utils::find_db throws when neither HOME nor XDG_CONFIG_HOME is set.") {
-      auto fix {Find_DB_Fixture {}};
+      Find_DB_Fixture fix;
       Find_DB_Fixture::unset_all();
       CHECK_THROWS(Utils::find_db("zh"));
 }

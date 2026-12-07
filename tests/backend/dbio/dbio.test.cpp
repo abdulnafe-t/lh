@@ -19,15 +19,15 @@ public:
 };
 
 TEST_CASE("DB_IO can read its db if it exists and its format is correct.") {
-      auto db_io_fixture {DB_IO_Fixture {}};
+      DB_IO_Fixture db_io_fixture;
       CHECK(db_io_fixture.fake_db.is_open());
-      const auto* test_header {"One two three"};
-      const auto* test_line {"A B C"};
+      const auto test_header {"One two three"s};
+      const auto test_line {"A B C"s};
 
       db_io_fixture.fake_db << test_header << '\n'
                             << test_line << '\n'
                             << std::flush;
-      auto db_io {DB_IO(db_io_fixture.db_path)};
+      DB_IO db_io {db_io_fixture.db_path};
       CHECK(db_io.read_first_line() == test_header);
       CHECK(db_io.get_db_size() == 2);
       CHECK(db_io.read_random_line().first == test_line);
