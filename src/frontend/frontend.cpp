@@ -36,7 +36,8 @@ namespace Frontend {
                   "Frontend::get_input: failed to read from stdin."};
             }
 
-            return Utils::trim(user_input);
+            Utils::trim_in_place(user_input);
+            return user_input;
       }
 
       std::string

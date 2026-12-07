@@ -23,19 +23,15 @@ namespace Utils {
                    | std::ranges::to<std::vector>();
       }
 
-      inline std::string trim(const std::string& str,
-                              const std::string& whitespace = " \t") {
-
-            const auto strBegin = str.find_first_not_of(whitespace);
-
-            if (strBegin == std::string::npos) {
-                  return "";
+      inline void trim_in_place(std::string&           str,
+                                const std::string_view whitespace = " \t") {
+            str.erase(0, str.find_first_not_of(whitespace));
+            size_t end = str.find_last_not_of(whitespace);
+            if (end != std::string::npos) {
+                  str.erase(end + 1);
+            } else {
+                  str.clear();
             }
-
-            const auto strEnd   = str.find_last_not_of(whitespace);
-            const auto strRange = strEnd - strBegin + 1;
-
-            return str.substr(strBegin, strRange);
       }
 
       inline std::filesystem::path find_db(std::string_view lang) {
