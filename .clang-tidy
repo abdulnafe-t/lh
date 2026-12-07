@@ -7,9 +7,16 @@ Checks: >
   modernize-*,
   -modernize-use-trailing-return-type,
   performance-*,
+  portability-*,
   readability-*,
   -readability-isolate-declaration,
   -readability-trailing-comma,
+  boost-*,
+  clang-analyze-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  hicpp-*,
+  misc-*,
 CheckOptions:
   - key: readability-identifier-length.MinimumVariableNameLength
     value: 2
