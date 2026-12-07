@@ -1,5 +1,7 @@
 #include "frontend/frontend.hpp"
 
+#include "utils/utils.hpp"
+
 #include <format>
 #include <iostream>
 #include <print>
@@ -29,8 +31,12 @@ namespace Frontend {
             std::println(successive_question_format, question);
 
             auto user_input {""s};
-            std::cin >> user_input;
-            return user_input;
+            if (!std::getline(std::cin, user_input)) {
+                  throw std::runtime_error {
+                  "Frontend::get_input: failed to read from stdin."};
+            }
+
+            return Utils::trim(user_input);
       }
 
       std::string
