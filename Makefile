@@ -86,13 +86,13 @@ V :=
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
-$(V).SILENT:
+.DEFAULT_GOAL: all
 
 .PHONY: all
 ## Compile lh and run its test suite
-all: debug test
+all: debug .WAIT test
 
-$(CDB):
+$(V).SILENT:
 
 # --- Canned recipes -----------------------------------------------------------
 
@@ -174,6 +174,8 @@ win32-debug: $(WIN_DEB_TARGET)
 $(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
 $(eval $(call BUILD,WIN_DEB))
+
+$(CDB):
 
 # --- Directories --------------------------------------------------------------
 
