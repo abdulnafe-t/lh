@@ -42,5 +42,8 @@ namespace Frontend {
       inline constexpr std::string_view error_format {"{}\nAborting."};
 
       inline constexpr std::string_view exhausted_db_message {
-      "You’ve gone through the entire db. Nice!"};
+      "\tYou’ve gone through the entire db. Nice!"};
+
+      inline constexpr std::string_view empty_input_prompt {
+      "\tAnswer the question please."};
 }

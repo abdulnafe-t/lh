@@ -27,16 +27,24 @@ namespace Frontend {
 
       std::string get_input(std::string_view word, std::string_view question) {
 
-            std::println(first_prompt_format, word);
-            std::println(successive_question_format, question);
-
+            auto is_first {true};
             auto user_input {""s};
-            if (!std::getline(std::cin, user_input)) {
-                  throw std::runtime_error {
-                  "Frontend::get_input: failed to read from stdin."};
+            while (user_input.empty()) {
+                  if (is_first) {
+                        std::println(first_prompt_format, word);
+                        std::println(successive_question_format, question);
+                        is_first = false;
+                  } else {
+                        std::println(empty_input_prompt);
+                  }
+                  if (!std::getline(std::cin, user_input)) {
+                        throw std::runtime_error {
+                        "Frontend::get_input: failed to read from stdin."};
+                  }
+
+                  Utils::trim_in_place(user_input);
             }
 
-            Utils::trim_in_place(user_input);
             return user_input;
       }
 
