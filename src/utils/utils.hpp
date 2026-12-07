@@ -45,11 +45,11 @@ namespace Utils {
                   "Utils::find_db: neither XDG_CONFIG_HOME nor HOME is set."};
             }
 
-            if (auto it =
+            if (auto it {
                 std::ranges::find_if(to_search,
                                      [](const auto& path) {
                                            return std::filesystem::exists(path);
-                                     });
+                                     })};
                 it != to_search.end()) {
 
                   return *it;

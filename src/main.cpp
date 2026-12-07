@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) {
 
             Backend back {path};
 
-            for (auto i = 1; i <= iterations; i++) {
+            for (auto i {1UZ}; i <= iterations; i++) {
 
                   if (!back.new_question()) {
                         Frontend::print_message(Frontend::exhausted_db_message);
