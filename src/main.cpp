@@ -50,7 +50,18 @@ int main(int argc, char* argv[]) {
                   }
 
                   case 'i': {
-                        iterations = std::stoi(optarg);
+                        std::string_view const optarg_sv {optarg};
+                        auto                   optarg_val {0UZ};
+                        auto const [ptr, ec] {std::from_chars(
+                        optarg_sv.begin(), optarg_sv.end(), optarg_val)};
+
+                        if (ec != std::errc {} || ptr != optarg_sv.end()) {
+                              throw std::invalid_argument {
+                              "The -i, --iterations command line options "
+                              "expect an integer"};
+                        }
+
+                        iterations = optarg_val;
                         break;
                   }
 
