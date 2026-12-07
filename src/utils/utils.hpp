@@ -11,7 +11,7 @@ namespace Utils {
       inline constexpr std::string_view db_dir_name {"lh/data"};
 
       inline std::vector<std::string_view>
-      split_line(std::string_view line, const std::string& delimiter = " ") {
+      split_line(std::string_view line, const std::string& delimiter = "\t") {
             return line
                    | std::views::split(delimiter)
                    | std::views::filter([](auto field) {
