@@ -57,7 +57,7 @@ run-tests: build-tests
 clean: clean-tests
 
 .PHONY: clean-tests
-## Clean up the tests subdirectory. Part of "make clean"
+## Clean up the tests subdirectory. Part of ‘make clean’
 clean-tests:
 	$(call REMOVE,$(TEST_BUILD_DIR))
 

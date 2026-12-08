@@ -62,7 +62,7 @@ MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
 ifneq ($(and $(MAKECMDGOALS),$(filter-out all run run-release run-debug	\
-cppcheck tidy tidy-diff check-all,$(MAKECMDGOALS))),)
+cppcheck tidy tidy-diff check,$(MAKECMDGOALS))),)
 MAKEFLAGS += --output-sync=target
 endif
 
@@ -70,6 +70,8 @@ MAKEFLAGS += --no-builtin-rules
 
 ## Set this variable non-empty to get verbose output, e.g. ‘make V=1 all’
 V :=
+
+.SHELLFLAGS := -o pipefail -c
 
 # ==============================================================================
 # === Rules
@@ -82,7 +84,7 @@ V :=
 
 .PHONY: all
 ## Compile lh and run its test suite
-all: debug build-tests .WAIT run-tests check-all
+all: debug build-tests .WAIT run-tests check
 
 $(V).SILENT:
 
@@ -194,35 +196,33 @@ uninstall:
 
 # --- Static analysis ----------------------------------------------------------
 
+.PHONY: check
+## Run static analysis and linting tools repo-wide: cppcheck & clang-tidy
+check: debug .WAIT tidy cppcheck
+
 .PHONY: tidy
 ## Run clang-tidy
 tidy:
-	$(MESSAGE) Running clang-tidy...
-	run-clang-tidy -quiet -hide-progress $(wildcard $(SOURCES) $(HEADERS))	\
-2>&1 | sed -u "s/^/[clang-tidy]: /"
-	$(MESSAGE) [clang-tidy]: done
+	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(wildcard	\
+$(SOURCES) $(HEADERS)) | sed -u "s/^/[clang-tidy]: /"
+	$(MESSAGE) clang-tidy finished
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged lines
 tidy-diff: debug
-	git diff --cached -U0 --diff-filter=ACMR |			\
-/usr/share/clang/clang-tidy-diff.py -p1 -quiet | sed -u -e "/^$$/d" -e	\
-"s/^/[clang-tidy-diff]: /"
-	$(MESSAGE) [clang-tidy-diff]: done
+	git diff --cached -U0 --diff-filter=ACMR |				\
+/usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"| sed -u	\
+-e "/^$$/d" -e "s/^/[clang-tidy-diff]: /"
+	$(MESSAGE) clang-tidy-diff finished
 
 .PHONY: cppcheck
 ## Run cppcheck
 cppcheck:
-	$(MESSAGE) Running cppcheck...
-	cppcheck --project=$(CDB) --cppcheck-build-dir=.cppcheck	\
---check-level=exhaustive --enable=all --suppress=missingIncludeSystem	\
---suppress=checkersReport -I$(SRC_DIR) --error-exitcode=1 2>&1 | sed -u	\
+	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
+--check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
+--suppress=checkersReport -I$(SRC_DIR) --error-exitcode=1 | sed -u		\
 "s/^/[cppcheck]: /"
-	$(MESSAGE) [cppcheck]: done
-
-.PHONY: check-all
-## Run static analysis and linting tools repo-wide: cppcheck & clang-tidy
-check-all: debug .WAIT tidy cppcheck
+	$(MESSAGE) cppcheck finished
 
 # --- Clean --------------------------------------------------------------------
 
