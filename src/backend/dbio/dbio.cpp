@@ -2,6 +2,7 @@
 
 #include "utils/utils.hpp"
 
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>

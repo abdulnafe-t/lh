@@ -3,10 +3,14 @@
 #include "utils/utils.hpp"
 
 #include <array>
+#include <charconv>
+#include <exception>
 #include <filesystem>
 #include <getopt.h>
 #include <readline/readline.h>
 #include <string>
+#include <string_view>
+#include <system_error>
 
 using namespace std::string_literals;
 
