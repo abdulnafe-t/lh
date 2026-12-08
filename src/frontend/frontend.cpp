@@ -7,6 +7,7 @@
 #include <format>
 #include <print>
 #include <ranges>
+#include <readline/history.h>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -50,6 +51,7 @@ namespace Frontend {
                   Utils::trim_in_place(user_input);
             }
 
+            add_history(user_input.c_str());
             return user_input;
       }
 
