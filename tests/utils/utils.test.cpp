@@ -11,8 +11,8 @@
 #include <vector>
 
 TEST_CASE(
-"Utils::split_line splits on the given delimiter, defaulting to space.") {
-      CHECK(Utils::split_line("A B C")
+"Utils::split_line splits on the given delimiter, defaulting to tab.") {
+      CHECK(Utils::split_line("A	B	C")
             == std::vector<std::string_view> {"A", "B", "C"});
 
       CHECK(Utils::split_line("A,B,C", ",")
@@ -23,7 +23,7 @@ TEST_CASE(
 }
 
 TEST_CASE("Utils::split_line filters out empty fields.") {
-      CHECK(Utils::split_line("A     B C")
+      CHECK(Utils::split_line("A	B		C")
             == std::vector<std::string_view> {"A", "B", "C"});
 }
 

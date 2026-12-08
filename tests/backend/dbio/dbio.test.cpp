@@ -21,8 +21,8 @@ public:
 TEST_CASE("DB_IO can read its db if it exists and its format is correct.") {
       DB_IO_Fixture db_io_fixture;
       CHECK(db_io_fixture.fake_db.is_open());
-      const auto test_header {"One two three"s};
-      const auto test_line {"A B C"s};
+      const auto test_header {"One	two	three"s};
+      const auto test_line {"A	B	C"s};
 
       db_io_fixture.fake_db << test_header << '\n'
                             << test_line << '\n'
