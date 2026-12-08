@@ -199,11 +199,11 @@ uninstall:
 
 .PHONY: check
 ## Run static analysis and linting tools repo-wide: cppcheck & clang-tidy
-check: debug .WAIT tidy cppcheck
+check: debug tidy cppcheck
 
 .PHONY: tidy
 ## Run clang-tidy
-tidy:
+tidy: debug
 	$(MESSAGE) "Analyzing with" clang-tidy...
 	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(wildcard	\
 $(SOURCES) $(HEADERS))
@@ -219,7 +219,7 @@ tidy-diff: debug
 
 .PHONY: cppcheck
 ## Run cppcheck
-cppcheck:
+cppcheck: debug
 	$(MESSAGE) "Analyzing with" cppcheck...
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
