@@ -28,15 +28,13 @@ TEST_DEPS := $(TEST_OBJECTS:.o=.d)
 
 # --- Test ---------------------------------------------------------------------
 
-.PHONY: test
-## Run the test suite. Requires Catch2 on the system
-test: $(TEST_TARGET)
-	"./$(TEST_TARGET)" $(TEST_FLAGS)
+.PHONY: build-tests
+## Compile the test suite. Requires Catch2 on the system
+build-tests: $(TEST_TARGET)
 
 $(TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
 $(TEST_TARGET): BUILDFLAGS = $(DEB_FLAGS)
 $(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
-$(TEST_TARGET): $(TEST_BUILD_DIR)/$(CDB) | $(CDB)
 	$(LINK)
 	$(MESSAGE) Linked "$@"
 
@@ -48,6 +46,11 @@ $(TEST_DIR)/tests.mk | $$(dir $$@)
 	$(POSTCOMPILE)
 
 $(TEST_DEPS):
+
+.PHONY: run-tests
+## Run the test suite; build it first if necessary
+run-tests: build-tests
+	"./$(TEST_TARGET)" $(TEST_FLAGS)
 
 # --- Clean --------------------------------------------------------------------
 

@@ -80,7 +80,7 @@ V :=
 
 .PHONY: all
 ## Compile lh and run its test suite
-all: debug .WAIT test
+all: debug build-tests .WAIT run-tests
 
 $(V).SILENT:
 
