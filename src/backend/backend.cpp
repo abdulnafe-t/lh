@@ -4,11 +4,14 @@
 #include "utils/utils.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
 #include <optional>
+#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 Backend::Backend(const std::filesystem::path& path)
   : db {path} {
@@ -23,7 +26,7 @@ std::optional<std::string_view> Backend::new_question() {
 
       while (true) {
 
-            auto random_line {db.read_random_line()};
+            const auto random_line {db.read_random_line()};
 
             last_fetched_line       = Utils::split_line(random_line.first);
             last_fetched_line_index = random_line.second;
@@ -74,7 +77,7 @@ std::string_view Backend::get_word() const {
 }
 
 Results Backend::test_answer(std::string_view ans) {
-      auto is_right {std::ranges::contains(
+      const auto is_right {std::ranges::contains(
       Utils::split_line(last_fetched_line[last_asked_question], ","), ans)};
 
       if (!is_right) {

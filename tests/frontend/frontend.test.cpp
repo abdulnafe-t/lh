@@ -4,8 +4,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <cstdio>
+#include <memory>
 #include <optional>
 #include <readline/readline.h>
+#include <string>
 
 TEST_CASE("Frontend::format_result shows the answer after a wrong guess.") {
       CHECK(Frontend::format_result(Results("你", false))
@@ -25,7 +27,7 @@ namespace {
 
       File_Ptr make_stream(const std::string& text = "") {
             File_Ptr fs {tmpfile(), fclose};
-            fwrite(text.c_str(), 1, strlen(text.c_str()), fs.get());
+            fwrite(text.c_str(), 1, text.length(), fs.get());
             fseek(fs.get(), 0, 0);
             return fs;
       }
@@ -33,18 +35,24 @@ namespace {
 
 TEST_CASE("Frontend::RL::read_line returns std::nullopt on EOF, and the input "
           "otherwise.") {
-      auto discard = make_stream();
-      rl_outstream = discard.get();
+      auto* old_outstream = rl_outstream;
+      auto* old_instream  = rl_instream;
 
-      auto empty  = make_stream();
-      rl_instream = empty.get();
+      const auto discard = make_stream();
+      rl_outstream       = discard.get();
+
+      const auto empty = make_stream();
+      rl_instream      = empty.get();
       CHECK(Frontend::RL::read_line() == std::nullopt);
 
-      auto nonempty = make_stream("Some user input here");
-      rl_instream   = nonempty.get();
+      const auto nonempty = make_stream("Some user input here");
+      rl_instream         = nonempty.get();
 
-      auto rl = Frontend::RL::read_line();
+      const auto rl = Frontend::RL::read_line();
 
       CHECK(rl != std::nullopt);
       CHECK(rl.value() == "Some user input here");
+
+      rl_outstream = old_outstream;
+      rl_instream  = old_instream;
 }

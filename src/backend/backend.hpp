@@ -3,8 +3,10 @@
 #include "backend/dbio/dbio.hpp"
 #include "results/results.hpp"
 
+#include <cstddef>
 #include <filesystem>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 class Backend {

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <random>
 #include <ranges>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -26,7 +28,7 @@ namespace Utils {
       inline void trim_in_place(std::string&           str,
                                 const std::string_view whitespace = " \t") {
             str.erase(0, str.find_first_not_of(whitespace));
-            size_t end = str.find_last_not_of(whitespace);
+            const std::size_t end = str.find_last_not_of(whitespace);
             if (end != std::string::npos) {
                   str.erase(end + 1);
             } else {
@@ -56,7 +58,7 @@ namespace Utils {
                   "Utils::find_db: neither XDG_CONFIG_HOME nor HOME is set."};
             }
 
-            if (auto it {
+            if (const auto it {
                 std::ranges::find_if(to_search,
                                      [](const auto& path) {
                                            return std::filesystem::exists(path);

@@ -6,6 +6,8 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <utility>
 
 using namespace std::string_literals;
 
@@ -24,13 +26,13 @@ DB_IO::DB_IO(std::filesystem::path path)
 
 std::pair<std::string_view, std::size_t> DB_IO::read_random_line() const {
 
-      auto sz {lines.size()};
+      const auto sz {lines.size()};
 
       if (sz < 2) {
             throw std::runtime_error {"DB_IO::read_random_line: db is empty."};
       }
 
-      auto index {Utils::Random::get(1, sz - 1)};
+      const auto index {Utils::Random::get(1, sz - 1)};
 
       return {lines[index], index};
 }

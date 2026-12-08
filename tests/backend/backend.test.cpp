@@ -3,27 +3,39 @@
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
 #include <fstream>
+#include <ostream>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
-class Backend_Fixture {
-public:
-      const std::filesystem::path db_path {
-      std::filesystem::temp_directory_path() / "backend-test"};
+namespace {
+      struct Backend_Fixture {
+            std::filesystem::path db_path {
+            std::filesystem::temp_directory_path() / "backend-test"};
 
-      std::ofstream fake_db {db_path};
+            std::ofstream fake_db {db_path};
 
-      ~Backend_Fixture() {
-            fake_db.close();
-            std::error_code ec;
-            std::filesystem::remove(db_path, ec);
-      }
-};
+            Backend_Fixture()                           = default;
+            Backend_Fixture(Backend_Fixture&&) noexcept = default;
+            Backend_Fixture(Backend_Fixture&)           = delete;
+
+            Backend_Fixture& operator = (Backend_Fixture&&) noexcept = default;
+            Backend_Fixture  operator = (Backend_Fixture&)           = delete;
+
+            ~Backend_Fixture() {
+                  fake_db.close();
+                  std::error_code ec;
+                  std::filesystem::remove(db_path, ec);
+            }
+      };
+}
 
 TEST_CASE(
 "Given a valid DB, Backend’s public API returns the expected results.") {
       Backend_Fixture fix;
-      fix.fake_db << "One	Two	Three" << '\n' << "A	B	C" << '\n' << std::flush;
+      fix.fake_db << "One	Two	Three" << '\n'
+                  << "A	B	C" << '\n'
+                  << std::flush;
 
       Backend back {fix.db_path};
       CHECK(back.get_mistakes().empty());
@@ -41,7 +53,9 @@ TEST_CASE(
 "Repeated calls to Backend::new_question return non-null until the db "
 "is exhausted, then they return null.") {
       Backend_Fixture fix;
-      fix.fake_db << "One	Two	Three" << '\n' << "A	B	C" << '\n' << std::flush;
+      fix.fake_db << "One	Two	Three" << '\n'
+                  << "A	B	C" << '\n'
+                  << std::flush;
 
       Backend back {fix.db_path};
 
@@ -53,7 +67,9 @@ TEST_CASE(
 TEST_CASE(
 "Backend::new_question throws when it detects an invalid line in the db") {
       Backend_Fixture fix;
-      fix.fake_db << "One	Two	Three" << '\n' << "A	B" << '\n' << std::flush;
+      fix.fake_db << "One	Two	Three" << '\n'
+                  << "A	B" << '\n'
+                  << std::flush;
 
       Backend back {fix.db_path};
 
@@ -62,7 +78,9 @@ TEST_CASE(
 
 TEST_CASE("Backend::test_answer stores mistakes.") {
       Backend_Fixture fix;
-      fix.fake_db << "One	Two	Three" << '\n' << "A	B	C" << '\n' << std::flush;
+      fix.fake_db << "One	Two	Three" << '\n'
+                  << "A	B	C" << '\n'
+                  << std::flush;
 
       Backend back {fix.db_path};
 
