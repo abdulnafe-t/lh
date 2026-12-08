@@ -61,8 +61,8 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifneq ($(and $(MAKECMDGOALS),$(filter-out all run run-release run-debug	\
-cppcheck tidy tidy-diff check,$(MAKECMDGOALS))),)
+ifeq ($(filter all run run-release run-debug cppcheck tidy tidy-diff	\
+check,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
 
@@ -106,12 +106,13 @@ $(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 endef
 
 define POSTLINK
-sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                               \
-$(patsubst %.o,%.json,$(filter %.o,$^)) > "$(dir $@)"$(CDB)     && \
-$(MESSAGE) Generated "$(dir $@)$(CDB)"                          && \
-ln -fsr "$(dir $@)"$(CDB) .                                     && \
-$(MESSAGE) "Top-level $(CDB) now points to" "$(dir $@)$(CDB)"   && \
-touch "$@"                                                      && \
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                  \
+$(patsubst %.o,%.json,$(filter %.o,$^)) > "$(dir $@)"$(CDB)        && \
+$(MESSAGE) Generated "$(dir $@)$(CDB)"                             && \
+ln -fsr "$(dir $@)"$(CDB) .                                        && \
+$(MESSAGE) "`tput bold`:: Top-level $(CDB) now points to"             \
+"$(dir $@)$(CDB)`tput sgr0`"                                       && \
+touch "$@"                                                         && \
 $(MESSAGE) Linked "$@"
 endef
 
@@ -140,7 +141,7 @@ $(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)")
 endef
 
 define MESSAGE
-printf '%s %s\n'
+printf '%-15s %s\n'
 endef
 
 # --- Build --------------------------------------------------------------------
@@ -203,26 +204,27 @@ check: debug .WAIT tidy cppcheck
 .PHONY: tidy
 ## Run clang-tidy
 tidy:
+	$(MESSAGE) "Analyzing with" clang-tidy...
 	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(wildcard	\
-$(SOURCES) $(HEADERS)) | sed -u "s/^/[clang-tidy]: /"
-	$(MESSAGE) clang-tidy finished
+$(SOURCES) $(HEADERS))
+	$(MESSAGE) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged lines
 tidy-diff: debug
-	git diff --cached -U0 --diff-filter=ACMR |				\
-/usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"| sed -u	\
--e "/^$$/d" -e "s/^/[clang-tidy-diff]: /"
-	$(MESSAGE) clang-tidy-diff finished
+	$(MESSAGE) "Analyzed with" clang-tidy-diff...
+	git diff --cached -U0 --diff-filter=ACMR |			\
+/usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"
+	$(MESSAGE) "Analyzing with" "clang-tidy-diff... done"
 
 .PHONY: cppcheck
 ## Run cppcheck
 cppcheck:
+	$(MESSAGE) "Analyzing with" cppcheck...
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
---suppress=checkersReport -I$(SRC_DIR) --error-exitcode=1 | sed -u		\
-"s/^/[cppcheck]: /"
-	$(MESSAGE) cppcheck finished
+--suppress=checkersReport -I$(SRC_DIR) --error-exitcode=1
+	$(MESSAGE) "Analyzing with" "cppcheck... done"
 
 # --- Clean --------------------------------------------------------------------
 

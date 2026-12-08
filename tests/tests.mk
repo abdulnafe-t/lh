@@ -2,12 +2,6 @@
 # === Variables
 # ==============================================================================
 
-# --- Test settings ------------------------------------------------------------
-
-ifneq ($(MAKE_TERMOUT),)
-TEST_FLAGS := --colour-mode=ansi
-endif
-
 # --- Files & directories ------------------------------------------------------
 
 TEST_BUILD_DIR := test-build
@@ -50,7 +44,7 @@ $(TEST_DEPS):
 .PHONY: run-tests
 ## Run the test suite; build it first if necessary
 run-tests: build-tests
-	"./$(TEST_TARGET)" $(TEST_FLAGS)
+	"./$(TEST_TARGET)"
 
 # --- Clean --------------------------------------------------------------------
 
