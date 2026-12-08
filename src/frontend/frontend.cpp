@@ -1,14 +1,16 @@
 #include "frontend/frontend.hpp"
 
+#include "frontend/readline.hpp"
 #include "utils/utils.hpp"
 
 #include <format>
-#include <iostream>
 #include <print>
 #include <ranges>
 #include <string>
 #include <string_view>
 #include <vector>
+
+using namespace std::string_literals;
 
 namespace Frontend {
       using namespace std::string_literals;
@@ -29,6 +31,7 @@ namespace Frontend {
 
             auto is_first {true};
             auto user_input {""s};
+
             while (user_input.empty()) {
                   if (is_first) {
                         std::println(first_prompt_format, word);
@@ -37,11 +40,13 @@ namespace Frontend {
                   } else {
                         std::println(empty_input_prompt);
                   }
-                  if (!std::getline(std::cin, user_input)) {
-                        throw std::runtime_error {
-                        "Frontend::get_input: failed to read from stdin."};
+
+                  auto line = RL::read_line();
+                  if (!line) {
+                        continue;
                   }
 
+                  user_input = std::move(*line);
                   Utils::trim_in_place(user_input);
             }
 

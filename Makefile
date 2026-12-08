@@ -8,6 +8,7 @@ TARGET_NAME := lh
 
 CXX := clang++
 LDFLAGS += -fuse-ld=lld
+LDLIBS  += -lreadline
 
 CPPFLAGS += -I$(SRC_DIR)
 

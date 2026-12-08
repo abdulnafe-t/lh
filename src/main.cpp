@@ -5,31 +5,33 @@
 #include <array>
 #include <filesystem>
 #include <getopt.h>
+#include <readline/readline.h>
 #include <string>
 
 using namespace std::string_literals;
 
 int main(int argc, char* argv[]) {
-
-      static constexpr auto long_options = std::array<option, 4> {
-      {{.name    = "path",
-        .has_arg = required_argument,
-        .flag    = nullptr,
-        .val     = 'p'},
-
-       {.name    = "iterations",
-        .has_arg = required_argument,
-        .flag    = nullptr,
-        .val     = 'i'},
-
-       {.name    = "language",
-        .has_arg = required_argument,
-        .flag    = nullptr,
-        .val     = 'l'},
-
-       {.name = nullptr, .has_arg = 0, .flag = nullptr, .val = 0}}};
-
       try {
+            static constexpr auto long_options = std::array<option, 4> {
+            {{.name    = "path",
+              .has_arg = required_argument,
+              .flag    = nullptr,
+              .val     = 'p'},
+
+             {.name    = "iterations",
+              .has_arg = required_argument,
+              .flag    = nullptr,
+              .val     = 'i'},
+
+             {.name    = "language",
+              .has_arg = required_argument,
+              .flag    = nullptr,
+              .val     = 'l'},
+
+             {.name = nullptr, .has_arg = 0, .flag = nullptr, .val = 0}}};
+
+            rl_bind_key('\t', rl_insert);
+
             static constexpr auto default_iterations {10UZ};
             static constexpr auto default_language {"zh"s};
 
