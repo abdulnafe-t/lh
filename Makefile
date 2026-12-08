@@ -40,6 +40,7 @@ INS_DIR    := $(PREFIX)/bin
 INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
+HEADERS  := $(SOURCES:.cpp=.hpp)
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
 define PREPARE
@@ -60,7 +61,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug cppcheck tidy check,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
 
@@ -189,6 +190,26 @@ $(INS_TARGET): $(DEB_TARGET) | $$(dir $$@)
 uninstall:
 	$(if $(wildcard $(INS_TARGET)), \
 	$(call REMOVE,$(INS_TARGET)))
+
+# --- Check --------------------------------------------------------------------
+
+.PHONY: check
+## Run static analysis and linting tools: cppcheck & clang-tidy
+check: debug .WAIT tidy cppcheck
+
+.PHONY: tidy
+## Run clang-tidy
+tidy:
+	$(MESSAGE) Running clang-tidy...
+	bash -o pipefail -c 'clang-tidy --quiet $(wildcard $(SOURCES) $(HEADERS)) 2>&1 | sed -u "s/^/[clang-tidy]: /"'
+	$(MESSAGE) [clang-tidy]: done
+
+.PHONY: cppcheck
+## Run cppcheck
+cppcheck:
+	$(MESSAGE) Running cppcheck...
+	bash -o pipefail -c 'cppcheck --project=$(CDB) --cppcheck-build-dir=.cppcheck --check-level=exhaustive --enable=all --suppress=missingIncludeSystem --suppress=checkersReport -I$(SRC_DIR) 2>&1 | sed -u "s/^/[cppcheck]: /"'
+	$(MESSAGE) [cppcheck]: done
 
 # --- Clean --------------------------------------------------------------------
 
