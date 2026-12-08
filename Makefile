@@ -61,8 +61,8 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter all run run-release run-debug cppcheck tidy tidy-diff	\
-check,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug tidy tidy-diff check cppcheck	\
+run-tests,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=target
 endif
 
@@ -83,8 +83,8 @@ V :=
 .DEFAULT_GOAL: all
 
 .PHONY: all
-## Compile lh and run its test suite
-all: debug build-tests .WAIT run-tests check
+## Compile lh
+all: debug
 
 $(V).SILENT:
 
