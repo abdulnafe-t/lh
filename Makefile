@@ -28,21 +28,12 @@ CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-WIN_LDFLAGS  += -static -pthread
-WIN_CXXFLAGS += --target=x86_64-w64-mingw32
-
-WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
-WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
-
 # --- Files & directories ------------------------------------------------------
 
 SRC_DIR  := src
 REL_DIR  := bin
 DEB_DIR  := debug
 TEST_DIR := tests
-
-WIN_REL_DIR := win32
-WIN_DEB_DIR := win32-debug
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -60,8 +51,6 @@ endef
 
 $(eval $(call PREPARE,REL))
 $(eval $(call PREPARE,DEB))
-$(eval $(call PREPARE,WIN_REL,.exe))
-$(eval $(call PREPARE,WIN_DEB,.exe))
 
 CDB := compile_commands.json
 
@@ -162,20 +151,6 @@ $(eval $(call BUILD,REL))
 debug: $(DEB_TARGET)
 $(eval $(call BUILD,DEB))
 
-.PHONY: win32
-## Cross-compile for 64-bit Windows (needs MinGW-w64)
-win32: $(WIN_REL_TARGET)
-$(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
-$(WIN_REL_TARGET): LDLIBS += -lstdc++exp
-$(eval $(call BUILD,WIN_REL))
-
-.PHONY: win32-debug
-## Cross-compile for 64-bit Windows with debug symbols
-win32-debug: $(WIN_DEB_TARGET)
-$(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
-$(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
-$(eval $(call BUILD,WIN_DEB))
-
 $(CDB):
 
 # --- Directories --------------------------------------------------------------
@@ -222,8 +197,6 @@ uninstall:
 clean:
 	$(call REMOVE,$(REL_DIR))
 	$(call REMOVE,$(DEB_DIR))
-	$(call REMOVE,$(WIN_REL_DIR))
-	$(call REMOVE,$(WIN_DEB_DIR))
 	$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
@@ -267,6 +240,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(wildcard $(REL_DEPS) $(DEB_DEPS) $(WIN_REL_DEPS) $(WIN_DEB_DEPS))
+include $(wildcard $(REL_DEPS) $(DEB_DEPS))
 
 include $(TEST_DIR)/tests.mk
