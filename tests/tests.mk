@@ -21,7 +21,6 @@ TEST_SRC_DIRS := $(shell find "$(TEST_DIR)" -type d)
 SUT_OBJ  := $(filter-out $(DEB_DIR)/main.o,$(DEB_OBJECTS))
 
 TEST_DEPS := $(TEST_OBJECTS:.o=.d)
-TEST_CDBS := $(TEST_OBJECTS:.o=.json)
 
 # ==============================================================================
 # === Rules
@@ -39,18 +38,16 @@ $(TEST_TARGET): BUILDFLAGS = $(DEB_FLAGS)
 $(TEST_TARGET): $(TEST_OBJECTS) $(SUT_OBJ) $(TEST_SRC_DIRS) $(SRC_DIRS)
 $(TEST_TARGET): $(TEST_BUILD_DIR)/$(CDB) | $(CDB)
 	$(LINK)
-	$(POSTLINK)
+	$(MESSAGE) Linked "$@"
 
-$(TEST_BUILD_DIR)/%.o: CPPFLAGS   += -Itests
+$(TEST_BUILD_DIR)/%.o: CPPFLAGS  += -Itests
 $(TEST_BUILD_DIR)/%.o: BUILDFLAGS = $(DEB_FLAGS)
 $(TEST_BUILD_DIR)/%.o: $(TEST_DIR)/%.cpp $(TEST_BUILD_DIR)/%.d Makefile	\
-$(TEST_BUILD_DIR)/%.json $(TEST_DIR)/tests.mk | $$(dir $$@)
+$(TEST_DIR)/tests.mk | $$(dir $$@)
 	$(COMPILE)
 	$(POSTCOMPILE)
 
 $(TEST_DEPS):
-$(TEST_CDBS):
-$(TEST_BUILD_DIR)/$(CDB):
 
 # --- Clean --------------------------------------------------------------------
 
