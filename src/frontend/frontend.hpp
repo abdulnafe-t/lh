@@ -21,29 +21,28 @@ namespace Frontend {
       void print_end_of_word(bool is_last_round);
 
       inline constexpr std::string_view between_questions_message {
-      "\tMoving on to the next word..."};
+      "------\nMoving on to the next word..."};
 
-      inline constexpr std::string_view final_message {"\tGood job!"};
+      inline constexpr std::string_view final_message {"Good job!"};
 
       inline constexpr std::string_view mistake_format {
-      "\tHere are the words you should review: {}"};
+      "Here are the words you should review: \x1b[1m{}\x1b[22m"};
 
       inline constexpr std::string_view wrong_answer_format {
-      "\tOops, you got that one wrong!\n\tThe correct answer was {}."};
+      "\x1b[91mOops\x1b[39m, you got that one wrong!\nThe correct answer was {}."};
 
-      inline constexpr std::string_view good_answer_format {"\tRight!"};
+      inline constexpr std::string_view good_answer_format {"\x1b[92mRight!\x1b[39m"};
 
-      inline constexpr std::string_view first_prompt_format {
-      "\tThe word is: {}"};
+      inline constexpr std::string_view first_prompt_format {"The word is: \x1b[1m{}\x1b[22m"};
 
       inline constexpr std::string_view successive_question_format {
-      "\tWhat is its {}?"};
+      "What is its \x1b[1m{}\x1b[22m?"};
 
       inline constexpr std::string_view error_format {"{}\nAborting."};
 
       inline constexpr std::string_view exhausted_db_message {
-      "\tYou’ve gone through the entire db. Nice!"};
+      "You’ve gone through the entire db. Nice!"};
 
       inline constexpr std::string_view empty_input_prompt {
-      "\tAnswer the question please."};
+      "Answer the question please."};
 }

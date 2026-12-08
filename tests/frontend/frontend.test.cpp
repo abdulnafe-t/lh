@@ -11,15 +11,17 @@
 
 TEST_CASE("Frontend::format_result shows the answer after a wrong guess.") {
       CHECK(Frontend::format_result(Results("你", false))
-            == "\tOops, you got that one wrong!\n\tThe correct answer was 你.");
-      CHECK(Frontend::format_result(Results("我", true)) == "\tRight!");
+            == "\x1b[91mOops\x1b[39m, you got that one wrong!\nThe correct "
+               "answer was 你.");
+      CHECK(Frontend::format_result(Results("我", true))
+            == "\x1b[92mRight!\x1b[39m");
 }
 
 TEST_CASE("Frontend::format_mistakes joins the words with commas.") {
       CHECK(Frontend::format_mistakes({"a"})
-            == "\tHere are the words you should review: a");
+            == "Here are the words you should review: \x1b[1ma\x1b[22m");
       CHECK(Frontend::format_mistakes({"a", "b", "c"})
-            == "\tHere are the words you should review: a,b,c");
+            == "Here are the words you should review: \x1b[1ma,b,c\x1b[22m");
 }
 
 namespace {

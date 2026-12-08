@@ -71,7 +71,7 @@ namespace Utils {
             auto message {"Utils::find_db: no db found for '"
                           + std::string {lang} + "'. Tried:"};
             for (const auto& path : to_search) {
-                  message += "\n\t" + path.string();
+                  message += "\n" + path.string();
             }
 
             throw std::runtime_error {message};
