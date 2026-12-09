@@ -76,7 +76,7 @@ endif
 
 MAKEFLAGS += --no-builtin-rules
 
-## Set this variable non-empty to get verbose output, e.g. ‘make V=1 all’
+## Set this variable to a non-empty value to get verbose output, e.g. ‘make V=1 all’
 V :=
 
 .SHELLFLAGS := -o pipefail -c
@@ -91,7 +91,7 @@ V :=
 .DEFAULT_GOAL := all
 
 .PHONY: all
-## Compile lh
+## Build lh
 all: asan
 
 $(V).SILENT:
@@ -196,7 +196,7 @@ run-debug: $(DEB_TARGET)
 	"./$(DEB_TARGET)"
 
 .PHONY: run-asan
-## Run the ASan build; build it first if necessary
+## Run the AddressSanitizer build; build it first if necessary
 run-asan: $(ASAN_TARGET)
 	"./$(ASAN_TARGET)"
 
@@ -219,7 +219,7 @@ uninstall:
 # --- Static analysis ----------------------------------------------------------
 
 .PHONY: check
-## Run static analysis and linting tools repo-wide: cppcheck & clang-tidy
+## Run static analysis, unit-tests and linting tools
 check: asan tidy cppcheck run-tests
 
 .PHONY: tidy
@@ -230,7 +230,7 @@ tidy: asan
 	$(MESSAGE) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
-## Run clang-tidy only on staged lines
+## Run clang-tidy only on staged changes
 tidy-diff: asan
 	$(MESSAGE) "Analyzing with" "clang-tidy-diff..."
 	git diff --cached -U0 --diff-filter=ACMR |			\
@@ -260,9 +260,9 @@ clean:
 .PHONY: help
 ## Show this help message
 help:
-	@echo "$$(tput bold)Available rules:$$(tput sgr0)"
-	@echo
-	@sed -n -e "/^## / { \
+	echo "$$(tput bold)Available rules:$$(tput sgr0)"
+	echo
+	sed -n -e "/^## / { \
 		h; \
 		s/.*//; \
 		:doc" \
@@ -278,7 +278,7 @@ help:
 	}" ${MAKEFILE_LIST} \
 	| awk -F '---' \
 		-v ncol=$$(tput cols </dev/tty || echo 80) \
-		-v indent=13 \
+		-v indent=18 \
 		-v col_on="$$(tput bold)" \
 		-v col_off="$$(tput sgr0)" \
 	'{ \

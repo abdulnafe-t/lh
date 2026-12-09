@@ -4,7 +4,7 @@
 
 # --- Test configurations ------------------------------------------------------
 
-## Main-build configurations that get a test suite
+# Main-build configurations that get a test suite
 TEST_CONFIGS := DEB ASAN
 
 # --- Files & directories ------------------------------------------------------
@@ -53,7 +53,7 @@ $(foreach c,$(TEST_CONFIGS),$(eval $(call BUILD_TEST,$(c))))
 # --- Test ---------------------------------------------------------------------
 
 .PHONY: build-tests-debug
-## Compile test suite without sanitizers
+## Build test suite without sanitizers
 build-tests-debug: $(DEB_TEST_TARGET)
 
 .PHONY: run-tests-debug
@@ -62,7 +62,7 @@ run-tests-debug: $(DEB_TEST_TARGET)
 	"./$(DEB_TEST_TARGET)"
 
 .PHONY: build-tests-asan
-## Compile the test suite AddressSanitizer
+## Build the test suite with AddressSanitizer
 build-tests-asan: $(ASAN_TEST_TARGET)
 
 .PHONY: run-tests-asan
