@@ -52,7 +52,6 @@ INS_DIR    := $(PREFIX)/bin
 INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
 
 SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
-HEADERS  := $(SOURCES:.cpp=.hpp)
 SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
 define PREPARE
@@ -224,16 +223,15 @@ check: asan tidy cppcheck run-tests
 
 .PHONY: tidy
 ## Run clang-tidy
-	$(MESSAGE) "Analyzing with" clang-tidy...
-	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(wildcard	\
-$(SOURCES) $(HEADERS))
 tidy: asan
+	$(MESSAGE) "Analyzing with" "clang-tidy..."
+	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(SOURCES)
 	$(MESSAGE) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged lines
 tidy-diff: asan
-	$(MESSAGE) "Analyzed with" clang-tidy-diff...
+	$(MESSAGE) "Analyzing with" "clang-tidy-diff..."
 	git diff --cached -U0 --diff-filter=ACMR |			\
 /usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"
 	$(MESSAGE) "Analyzing with" "clang-tidy-diff... done"
@@ -241,7 +239,7 @@ tidy-diff: asan
 .PHONY: cppcheck
 ## Run cppcheck
 cppcheck: asan
-	$(MESSAGE) "Analyzing with" cppcheck...
+	$(MESSAGE) "Analyzing with" "cppcheck..."
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
 --suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(third_party_dir)	\
