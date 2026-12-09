@@ -70,9 +70,8 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter all run run-release run-debug tidy tidy-diff check cppcheck	\
-run-tests,$(MAKECMDGOALS)),)
-MAKEFLAGS += --output-sync=target
+ifeq ($(filter run run-release run-debug run-asan,$(MAKECMDGOALS)),)
+MAKEFLAGS += --output-sync=line
 endif
 
 MAKEFLAGS += --no-builtin-rules
