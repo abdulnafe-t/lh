@@ -164,6 +164,8 @@ endef
 ## Build in release mode
 release: $(REL_TARGET)
 
+$(REL_TARGET): LDFLAGS += -s
+
 .PHONY: debug
 ## Build in debug mode
 debug: $(DEB_TARGET)
