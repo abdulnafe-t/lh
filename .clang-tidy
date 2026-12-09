@@ -30,3 +30,4 @@ CheckOptions:
     value: true
 FormatStyle: file
 UseColor: true
+ExcludeHeaderFilterRegex: 'third_party/*'

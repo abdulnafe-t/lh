@@ -8,7 +8,6 @@ TARGET_NAME := lh
 
 CXX := clang++
 LDFLAGS += -fuse-ld=lld
-LDLIBS  += -lreadline
 
 CPPFLAGS += -I$(SRC_DIR)
 
@@ -279,3 +278,5 @@ help:
 include $(wildcard $(REL_DEPS) $(DEB_DEPS))
 
 include $(TEST_DIR)/tests.mk
+
+include $(third_party_dir)/third_party.mk

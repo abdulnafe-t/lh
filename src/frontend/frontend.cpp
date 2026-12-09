@@ -1,13 +1,13 @@
 #include "frontend/frontend.hpp"
 
 #include "frontend/readline.hpp"
+#include "linenoise/linenoise.h"
 #include "results/results.hpp"
 #include "utils/utils.hpp"
 
 #include <format>
 #include <print>
 #include <ranges>
-#include <readline/history.h>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -51,7 +51,7 @@ namespace Frontend {
                   Utils::trim_in_place(user_input);
             }
 
-            add_history(user_input.c_str());
+            linenoiseHistoryAdd(user_input.c_str());
             return user_input;
       }
 

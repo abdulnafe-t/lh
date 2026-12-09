@@ -1,13 +1,14 @@
 #include "frontend/frontend.hpp"
 
 #include "frontend/readline.hpp"
+#include "results/results.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <cstdio>
 #include <memory>
 #include <optional>
-#include <readline/readline.h>
 #include <string>
+#include <unistd.h>
 
 TEST_CASE("Frontend::format_result shows the answer after a wrong guess.") {
       CHECK(Frontend::format_result(Results("你", false))
@@ -25,36 +26,44 @@ TEST_CASE("Frontend::format_mistakes joins the words with commas.") {
 }
 
 namespace {
-      using File_Ptr = std::unique_ptr<FILE, decltype(&fclose)>;
+      class Stdin_Redirect {
+      public:
+            explicit Stdin_Redirect(const std::string& text = "")
+              : file_ {tmpfile(), fclose}
+              , saved_ {dup(STDIN_FILENO)} {
+                  fwrite(text.c_str(), 1, text.length(), file_.get());
+                  fseek(file_.get(), 0, SEEK_SET);
+                  dup2(fileno(file_.get()), STDIN_FILENO);
+                  clearerr(stdin);
+            }
 
-      File_Ptr make_stream(const std::string& text = "") {
-            File_Ptr fs {tmpfile(), fclose};
-            fwrite(text.c_str(), 1, text.length(), fs.get());
-            fseek(fs.get(), 0, 0);
-            return fs;
-      }
+            ~Stdin_Redirect() {
+                  dup2(saved_, STDIN_FILENO);
+                  close(saved_);
+                  clearerr(stdin);
+            }
+
+            Stdin_Redirect(const Stdin_Redirect&)               = delete;
+            Stdin_Redirect& operator = (const Stdin_Redirect&)  = delete;
+            Stdin_Redirect(const Stdin_Redirect&&)              = delete;
+            Stdin_Redirect& operator = (const Stdin_Redirect&&) = delete;
+
+      private:
+            std::unique_ptr<FILE, decltype(&fclose)> file_;
+            int                                      saved_;
+      };
 }
 
 TEST_CASE("Frontend::RL::read_line returns std::nullopt on EOF, and the input "
           "otherwise.") {
-      auto* old_outstream = rl_outstream;
-      auto* old_instream  = rl_instream;
+      {
+            const Stdin_Redirect redirect;
+            CHECK(Frontend::RL::read_line() == std::nullopt);
+      }
 
-      const auto discard = make_stream();
-      rl_outstream       = discard.get();
-
-      const auto empty = make_stream();
-      rl_instream      = empty.get();
-      CHECK(Frontend::RL::read_line() == std::nullopt);
-
-      const auto nonempty = make_stream("Some user input here");
-      rl_instream         = nonempty.get();
-
-      const auto rl = Frontend::RL::read_line();
+      const Stdin_Redirect redirect {"Some user input here"};
+      const auto           rl = Frontend::RL::read_line();
 
       CHECK(rl != std::nullopt);
       CHECK(rl.value() == "Some user input here");
-
-      rl_outstream = old_outstream;
-      rl_instream  = old_instream;
 }
