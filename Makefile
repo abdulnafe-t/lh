@@ -44,7 +44,8 @@ REL_DIR   := $(BUILD_DIR)/release
 DEB_DIR   := $(BUILD_DIR)/debug
 ASAN_DIR  := $(BUILD_DIR)/asan
 
-third_party_dir := third_party
+lib_dir := lib
+build_lib_dir := $(BUILD_DIR)/$(lib_dir)
 
 CDB := compile_commands.json
 
@@ -122,6 +123,11 @@ $(MESSAGE) "`tput bold`:: Top-level $(CDB) now points to"             \
 "$(dir $@)$(CDB)`tput sgr0`"                                       && \
 touch "$@"                                                         && \
 $(MESSAGE) Linked "$@"
+endef
+
+define ARCHIVE
+	$(AR) rcs "$@" "$<"
+	$(MESSAGE) Archived "$@"
 endef
 
 define BUILD
@@ -243,15 +249,23 @@ cppcheck: asan
 	$(MESSAGE) "Analyzing with" "cppcheck..."
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
---suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(third_party_dir)	\
---suppress=*:third_party/linenoise/* --error-exitcode=1
+--suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(lib_dir)		\
+--suppress=*:lib/linenoise/* --error-exitcode=1
 	$(MESSAGE) "Analyzing with" "cppcheck... done"
 
 # --- Clean --------------------------------------------------------------------
 
 .PHONY: clean
-## Remove all build artifacts
+## Remove all build artifacts except external libraries
 clean:
+	$(call REMOVE,$(REL_DIR))
+	$(call REMOVE,$(DEB_DIR))
+	$(call REMOVE,$(ASAN_DIR))
+	$(call REMOVE,$(CDB))
+
+.PHONY: distclean
+## Remove all build artifacts
+distclean:
 	$(call REMOVE,$(BUILD_DIR))
 	$(call REMOVE,$(CDB))
 
@@ -300,4 +314,4 @@ include $(foreach c,$(CONFIGS),$(wildcard $(c)_DEPS))
 
 include $(TEST_DIR)/tests.mk
 
-include $(third_party_dir)/third_party.mk
+include $(lib_dir)/lib.mk

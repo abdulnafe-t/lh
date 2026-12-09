@@ -32,4 +32,4 @@ CheckOptions:
     value: '__asan_default_options'
 FormatStyle: file
 UseColor: true
-ExcludeHeaderFilterRegex: 'third_party/*'
+ExcludeHeaderFilterRegex: 'lib/*'
