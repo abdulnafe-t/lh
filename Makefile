@@ -202,11 +202,11 @@ run-asan: $(ASAN_TARGET)
 # --- Install ------------------------------------------------------------------
 
 .PHONY: install
-## Install the debug build on the system; build it first if necessary
+## Install the release build on the system; build it first if necessary
 install: $(INS_TARGET)
 
-$(INS_TARGET): $(DEB_TARGET) | $$(dir $$@)
-	install -m 755 -- "$(DEB_TARGET)" "$(INS_TARGET)" && \
+$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
+	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
 	$(MESSAGE) Installed "$(INS_TARGET)"
 
 .PHONY: uninstall
