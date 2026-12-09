@@ -11,6 +11,7 @@ CONFIGS := DEB REL ASAN
 # --- Compiler settings --------------------------------------------------------
 
 CXX := clang++
+CC  := clang
 LDFLAGS += -fuse-ld=lld
 
 CPPFLAGS += -I$(SRC_DIR)
