@@ -103,9 +103,9 @@ $(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
 endef
 
 define POSTCOMPILE
-mv -f "$(@:.o=.Td)" "$(@:.o=.d)"       && \
-mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" && \
-touch "$@"                             && \
+mv -f "$(@:.o=.Td)" "$(@:.o=.d)"                         &&  \
+$(if $(CDB_FLAGS),mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" &&) \
+touch "$@"                                               &&  \
 $(MESSAGE) Compiled "$@"
 endef
 
