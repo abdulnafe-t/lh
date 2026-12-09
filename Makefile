@@ -12,7 +12,11 @@ CONFIGS := DEB REL ASAN
 
 CXX := clang++
 CC  := clang
+
+COMPILER := $(CXX)
+
 LDFLAGS += -fuse-ld=lld
+LDLIBS  += -L$(wildcard $(build_lib_dir)/*) -llinenoise
 
 CPPFLAGS += -I$(SRC_DIR)
 
@@ -100,7 +104,7 @@ $(V).SILENT:
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
-$(CXX) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
+$(COMPILER) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
 endef
 
 define POSTCOMPILE
@@ -111,7 +115,7 @@ $(MESSAGE) Compiled "$@"
 endef
 
 define LINK
-$(CXX) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
+$(COMPILER) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 endef
 
 define POSTLINK
