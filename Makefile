@@ -244,7 +244,8 @@ cppcheck: asan
 	$(MESSAGE) "Analyzing with" cppcheck...
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
---suppress=checkersReport -I$(SRC_DIR) --error-exitcode=1
+--suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(third_party_dir)	\
+--suppress=*:third_party/linenoise/* --error-exitcode=1
 	$(MESSAGE) "Analyzing with" "cppcheck... done"
 
 # --- Clean --------------------------------------------------------------------
