@@ -4,6 +4,10 @@
 
 TARGET_NAME := lh
 
+# --- Build configurations -----------------------------------------------------
+
+CONFIGS := DEB REL ASAN
+
 # --- Compiler settings --------------------------------------------------------
 
 CXX := clang++
@@ -27,12 +31,21 @@ CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
+ASAN_FLAGS := $(DEB_FLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer	\
+-fno-sanitize-recover=all
+
 # --- Files & directories ------------------------------------------------------
 
-SRC_DIR  := src
-REL_DIR  := bin
-DEB_DIR  := debug
-TEST_DIR := tests
+SRC_DIR   := src
+BUILD_DIR := build
+TEST_DIR  := tests
+REL_DIR   := $(BUILD_DIR)/release
+DEB_DIR   := $(BUILD_DIR)/debug
+ASAN_DIR  := $(BUILD_DIR)/asan
+
+third_party_dir := third_party
+
+CDB := compile_commands.json
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -49,10 +62,7 @@ $(1)_DEPS    := $$($(1)_OBJECTS:.o=.d)
 $(1)_CDBS    := $$($(1)_OBJECTS:.o=.json)
 endef
 
-$(eval $(call PREPARE,REL))
-$(eval $(call PREPARE,DEB))
-
-CDB := compile_commands.json
+$(foreach c,$(CONFIGS),$(eval $(call PREPARE,$(c))))
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -79,11 +89,11 @@ V :=
 .DELETE_ON_ERROR:
 .SECONDEXPANSION:
 
-.DEFAULT_GOAL := debug
+.DEFAULT_GOAL := all
 
 .PHONY: all
-## Compile lh, run its checks and tests, then run it
-all: debug check run-tests .WAIT run
+## Compile lh
+all: asan
 
 $(V).SILENT:
 
@@ -143,30 +153,36 @@ define MESSAGE
 printf '%-15s %s\n'
 endef
 
-# --- Build --------------------------------------------------------------------
-
-.PHONY: release
-## Build in release mode
-release: $(REL_TARGET)
-$(eval $(call BUILD,REL))
-
-.PHONY: debug
-## Build in debug mode
-debug: $(DEB_TARGET)
-$(eval $(call BUILD,DEB))
-
-$(CDB):
-
 # --- Directories --------------------------------------------------------------
 
 %/:
 	mkdir -p "$@" && $(MESSAGE) Created "$@"
 
+# --- Build --------------------------------------------------------------------
+
+.PHONY: release
+## Build in release mode
+release: $(REL_TARGET)
+
+.PHONY: debug
+## Build in debug mode
+debug: $(DEB_TARGET)
+
+.PHONY: asan
+## Build in debug mode with AddressSanitizer
+asan: $(ASAN_TARGET)
+
+$(ASAN_TARGET):
+
+$(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
+
+$(CDB):
+
 # --- Run ----------------------------------------------------------------------
 
 .PHONY: run
-## Equivalent to ‘make run-debug’
-run: run-debug
+## Equivalent to ‘make run-asan’
+run: run-asan
 
 .PHONY: run-release
 ## Run the release build; build it first if necessary
@@ -177,6 +193,11 @@ run-release: $(REL_TARGET)
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	"./$(DEB_TARGET)"
+
+.PHONY: run-asan
+## Run the ASan build; build it first if necessary
+run-asan: $(ASAN_TARGET)
+	"./$(ASAN_TARGET)"
 
 # --- Install ------------------------------------------------------------------
 
@@ -198,19 +219,19 @@ uninstall:
 
 .PHONY: check
 ## Run static analysis and linting tools repo-wide: cppcheck & clang-tidy
-check: debug tidy cppcheck
+check: asan tidy cppcheck run-tests
 
 .PHONY: tidy
 ## Run clang-tidy
-tidy: debug
 	$(MESSAGE) "Analyzing with" clang-tidy...
 	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(wildcard	\
 $(SOURCES) $(HEADERS))
+tidy: asan
 	$(MESSAGE) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged lines
-tidy-diff: debug
+tidy-diff: asan
 	$(MESSAGE) "Analyzed with" clang-tidy-diff...
 	git diff --cached -U0 --diff-filter=ACMR |			\
 /usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"
@@ -218,7 +239,7 @@ tidy-diff: debug
 
 .PHONY: cppcheck
 ## Run cppcheck
-cppcheck: debug
+cppcheck: asan
 	$(MESSAGE) "Analyzing with" cppcheck...
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
@@ -230,8 +251,7 @@ cppcheck: debug
 .PHONY: clean
 ## Remove all build artifacts
 clean:
-	$(call REMOVE,$(REL_DIR))
-	$(call REMOVE,$(DEB_DIR))
+	$(call REMOVE,$(BUILD_DIR))
 	$(call REMOVE,$(CDB))
 
 # --- Help ---------------------------------------------------------------------
@@ -275,7 +295,7 @@ help:
 		printf "\n"; \
 	}'
 
-include $(wildcard $(REL_DEPS) $(DEB_DEPS))
+include $(foreach c,$(CONFIGS),$(wildcard $(c)_DEPS))
 
 include $(TEST_DIR)/tests.mk
 

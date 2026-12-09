@@ -28,6 +28,8 @@ CheckOptions:
     value: 2
   - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
     value: true
+  - key: bugprone-reserved-identifier.AllowedIdentifiers
+    value: '__asan_default_options'
 FormatStyle: file
 UseColor: true
 ExcludeHeaderFilterRegex: 'third_party/*'

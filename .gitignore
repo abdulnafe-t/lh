@@ -1,9 +1,6 @@
-bin/
-debug/
+build/
 data/
 test-build/
-win32/
-win32-debug/
 .cache/
 .cppcheck/
 compile_commands.json
