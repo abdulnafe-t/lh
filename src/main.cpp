@@ -14,7 +14,6 @@ using namespace std::string_literals;
 
 int main(int argc, char* argv[]) {
       try {
-
             static constexpr auto default_iterations {10UZ};
             static constexpr auto default_language {"zh"s};
 
