@@ -2,37 +2,18 @@
 #include "frontend/frontend.hpp"
 #include "utils/utils.hpp"
 
-#include <array>
-#include <charconv>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <getopt.h>
+#include <iostream>
+#include <lyra/lyra.hpp>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 using namespace std::string_literals;
 
 int main(int argc, char* argv[]) {
       try {
-            static constexpr auto long_options = std::array<option, 4> {
-            {{.name    = "path",
-              .has_arg = required_argument,
-              .flag    = nullptr,
-              .val     = 'p'},
-
-             {.name    = "iterations",
-              .has_arg = required_argument,
-              .flag    = nullptr,
-              .val     = 'i'},
-
-             {.name    = "language",
-              .has_arg = required_argument,
-              .flag    = nullptr,
-              .val     = 'l'},
-
-             {.name = nullptr, .has_arg = 0, .flag = nullptr, .val = 0}}};
 
             static constexpr auto default_iterations {10UZ};
             static constexpr auto default_language {"zh"s};
@@ -40,51 +21,38 @@ int main(int argc, char* argv[]) {
             auto iterations {default_iterations};
             auto language {default_language};
 
-            int                   ch {};
             std::filesystem::path path;
 
-            while ((ch = getopt_long(argc, argv, "p:i:l:", long_options.data(),
-                                     nullptr))
-                   != -1) {
-                  switch (ch) {
+            bool show_help = false;
 
-                  case 'p': {
-                        path = optarg;
-                        break;
-                  }
+            const auto cli =
+            lyra::help(show_help).description("")
+            | lyra::opt(path, "path")["-p"]["--path"](
+            "Absolute path to the DB. If set, takes precedence over "
+            "-l,--language")
+            | lyra::opt(iterations, "iterations")["-i"]["--iterations"](
+            "How many rounds to play")
+            | lyra::opt(language, "language")["-l"]["--language"](
+            "Which language to use. Ignored if -p,--path is set");
 
-                  case 'i': {
-                        std::string_view const optarg_sv {optarg};
-                        auto                   optarg_val {0UZ};
-                        auto const [ptr, ec] {std::from_chars(
-                        optarg_sv.begin(), optarg_sv.end(), optarg_val)};
+            const auto result = cli.parse({argc, argv});
 
-                        if (ec != std::errc {} || ptr != optarg_sv.end()) {
-                              throw std::invalid_argument {
-                              "The -i, --iterations command line options "
-                              "expect an integer"};
-                        }
+            if (!result) {
+                  const auto error_message =
+                  "Error in command line: " + result.message();
+                  Frontend::print_error(error_message);
+                  std::cerr << cli << "\n";
+                  return EXIT_FAILURE;
+            }
 
-                        iterations = optarg_val;
-                        if (iterations == 0) {
-                              Frontend::print_message(
-                              Frontend::zero_rounds_message);
-                              return EXIT_SUCCESS;
-                        }
-                        break;
-                  }
+            if (show_help) {
+                  std::cout << cli << "\n";
+                  return EXIT_SUCCESS;
+            }
 
-                  case 'l': {
-                        language = optarg;
-                        path     = Utils::find_db(language);
-                        break;
-                  }
-
-                  case '?':
-                  default:  {
-                        return EXIT_FAILURE;
-                  }
-                  }
+            if (iterations == 0) {
+                  Frontend::print_message(Frontend::zero_rounds_message);
+                  return EXIT_SUCCESS;
             }
 
             if (path.empty()) {

@@ -66,5 +66,24 @@ distclean: reset-catch2
 reset-catch2:
 	$(call REMOVE,$(catch_cmake_dir))
 	$(call REMOVE,include/catch2/)
-
 .PHONY: reset-catch2
+
+# ==============================================================================
+# Lyra
+# ==============================================================================
+
+lyra_header := include/lyra/lyra.hpp
+
+## Command line parser
+lyra: $(lyra_header)
+.PHONY: lyra
+
+$(lyra_header):
+	mkdir -p include/lyra
+	cp -r -t include/lyra/ /home/a-t/Projects/lh/lib/Lyra/include/lyra/*
+
+distclean: clean-lyra
+
+clean-lyra:
+	$(call REMOVE,include/lyra)
+.PHONY: clean-lyra
