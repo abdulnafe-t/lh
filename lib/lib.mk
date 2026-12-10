@@ -27,13 +27,15 @@ include $(wildcard $(linenoise_obj:.o=.d))
 # Catch2
 # ==============================================================================
 
-catch2_lib      := $(BUILD_DIR)/lib/catch2/libCatch2.a
-catch2_main_lib := $(BUILD_DIR)/lib/catch2/libCatch2Main.a
+catch2_build_dir := $(BUILD_DIR)/lib/catch2
+
+catch2_lib      := $(catch2_build_dir)/libCatch2.a
+catch2_main_lib := $(catch2_build_dir)/libCatch2Main.a
 
 CPPFLAGS += -I$(BUILD_DIR)/lib/
 CPPFLAGS += -I$(lib_dir)/
 
-catch_build_dir := lib/Catch2/build
+catch_cmake_dir := $(catch2_build_dir)/cmake
 
 $(DEB_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
 $(ASAN_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
@@ -43,12 +45,13 @@ catch2: $(catch2_lib) $(catch2_main_lib)
 .PHONY: catch2
 
 $(catch2_lib) $(catch2_main_lib) &:
-	cmake -S lib/Catch2/ -B $(catch_build_dir) -DBUILD_TESTING=OFF \
+	mkdir -p $(catch2_build_dir) && \
+	cmake -S lib/Catch2/ -B $(catch_cmake_dir) -DBUILD_TESTING=OFF \
 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 -DCMAKE_INSTALL_PREFIX=build/lib/catch2/ && \
-	cmake --build $(catch_build_dir) && \
-	cmake --install $(catch_build_dir) && \
-	cd build/lib/catch2/ && \
+	cmake --build $(catch_cmake_dir) && \
+	cmake --install $(catch_cmake_dir) && \
+	cd $(catch2_build_dir) && \
 	$(RM) -r share && \
 	mv lib/*.a -t . && \
 	$(RM) -r lib && \
@@ -56,13 +59,12 @@ $(catch2_lib) $(catch2_main_lib) &:
 	mv include/catch2 -t ../../../include && \
 	$(RM) -r ./include && \
 	cd ../../../ && \
-	mkdir -p build/lib/catch2/ && \
-	mv $(catch_build_dir)/compile_commands.json -t build/lib/catch2/
+	mv $(catch_cmake_dir)/compile_commands.json -t $(catch2_build_dir)
 
 distclean: reset-catch2
 
 reset-catch2:
-	$(call REMOVE,$(catch_build_dir))
+	$(call REMOVE,$(catch_cmake_dir))
 	$(call REMOVE,include/catch2/)
 
 .PHONY: reset-catch2
