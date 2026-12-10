@@ -14,8 +14,8 @@ LDLIBS += -L$(linenoise_prefix)
 $(REL_TARGET) $(DEB_TARGET) $(ASAN_TARGET) $(DEB_TEST_TARGET)	\
 $(ASAN_TEST_TARGET): $(linenoise_lib)
 
-## Compile linenoise into a library object
 .PHONY: linenoise
+## Compile linenoise into a library object
 linenoise: $(linenoise_lib)
 
 $(linenoise_obj): COMPILER = $(CC)
@@ -82,4 +82,5 @@ CPPFLAGS += -isystem $(lib_dir)/Lyra/include
 .PHONY: init-lib
 ## Initialize the libraries. Part of ‘make init’
 init-lib:
-	git submodule init
+	git submodule $(ifeq $(V),,--quiet) init
+	git submodule $(ifeq $(V),,--quiet) update
