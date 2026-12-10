@@ -28,8 +28,7 @@ int main(int argc, char* argv[]) {
             const auto cli =
             lyra::help(show_help).description("")
             | lyra::opt(path, "string")["-p"]["--path"](
-            "Absolute path to the DB. If set, takes precedence over "
-            "-l,--language")
+            "Path to the DB. If set, takes precedence over -l,--language")
             | lyra::opt(iterations,
                         "int")["-i"]["--iterations"]("How many rounds to play")
             | lyra::opt(language, "string")["-l"]["--language"](
