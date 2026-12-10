@@ -6,7 +6,7 @@ TARGET_NAME := lh
 
 # --- Build configurations -----------------------------------------------------
 
-CONFIGS := DEB REL ASAN
+CONFIGS := DEB REL ASAN WIN_REL WIN_DEB
 
 # --- Compiler settings --------------------------------------------------------
 
@@ -39,6 +39,12 @@ DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 ASAN_FLAGS := $(DEB_FLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer	\
 -fno-sanitize-recover=all
 
+WIN_LDFLAGS  += -static -pthread
+WIN_CXXFLAGS += --target=x86_64-w64-mingw32
+
+WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
+WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
+
 # --- Files & directories ------------------------------------------------------
 
 SRC_DIR   := src
@@ -52,6 +58,9 @@ lib_dir := lib
 build_lib_dir := $(BUILD_DIR)/$(lib_dir)
 
 CDB := compile_commands.json
+
+WIN_REL_DIR := win32
+WIN_DEB_DIR := win32-debug
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -183,6 +192,20 @@ debug: $(DEB_TARGET)
 ## Build in debug mode with AddressSanitizer
 asan: $(ASAN_TARGET)
 
+.PHONY: win32
+## Cross-compile for 64-bit Windows (needs MinGW-w64)
+win32: $(WIN_REL_TARGET)
+$(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
+$(WIN_REL_TARGET): LDLIBS += -lstdc++exp
+$(eval $(call BUILD,WIN_REL))
+
+.PHONY: win32-debug
+## Cross-compile for 64-bit Windows with debug symbols
+win32-debug: $(WIN_DEB_TARGET)
+$(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
+$(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
+$(eval $(call BUILD,WIN_DEB))
+
 $(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
 
 $(CDB):
@@ -263,6 +286,8 @@ clean:
 	$(call REMOVE,$(REL_DIR))
 	$(call REMOVE,$(DEB_DIR))
 	$(call REMOVE,$(ASAN_DIR))
+	$(call REMOVE,$(WIN_REL_DIR))
+	$(call REMOVE,$(WIN_DEB_DIR))
 	$(call REMOVE,$(CDB))
 
 .PHONY: distclean
