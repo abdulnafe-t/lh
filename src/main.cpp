@@ -27,12 +27,12 @@ int main(int argc, char* argv[]) {
 
             const auto cli =
             lyra::help(show_help).description("")
-            | lyra::opt(path, "path")["-p"]["--path"](
+            | lyra::opt(path, "string")["-p"]["--path"](
             "Absolute path to the DB. If set, takes precedence over "
             "-l,--language")
-            | lyra::opt(iterations, "iterations")["-i"]["--iterations"](
+            | lyra::opt(iterations, "int")["-i"]["--iterations"](
             "How many rounds to play")
-            | lyra::opt(language, "language")["-l"]["--language"](
+            | lyra::opt(language, "string")["-l"]["--language"](
             "Which language to use. Ignored if -p,--path is set");
 
             const auto result = cli.parse({argc, argv});
