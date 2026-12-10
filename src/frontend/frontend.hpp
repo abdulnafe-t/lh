@@ -31,11 +31,14 @@ namespace Frontend {
       "Here are the words you should review: \x1b[1m{}\x1b[22m"};
 
       inline constexpr std::string_view wrong_answer_format {
-      "\x1b[91mOops\x1b[39m, you got that one wrong!\nThe correct answer was {}."};
+      "\x1b[91mOops\x1b[39m, you got that one wrong!\nThe correct answer was "
+      "{}."};
 
-      inline constexpr std::string_view good_answer_format {"\x1b[92mRight!\x1b[39m"};
+      inline constexpr std::string_view good_answer_format {
+      "\x1b[92mRight!\x1b[39m"};
 
-      inline constexpr std::string_view first_prompt_format {"The word is: \x1b[1m{}\x1b[22m"};
+      inline constexpr std::string_view first_prompt_format {
+      "The word is: \x1b[1m{}\x1b[22m"};
 
       inline constexpr std::string_view successive_question_format {
       "What is its \x1b[1m{}\x1b[22m?"};
