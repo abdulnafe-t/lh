@@ -34,15 +34,15 @@ include $(wildcard $(linenoise_obj:.o=.d))
 # ==============================================================================
 
 catch2_prefix    := $(BUILD_DIR)/lib/catch2
-catch2_cmake_dir  := $(catch2_prefix)/cmake
+catch2_cmake_dir := $(catch2_prefix)/cmake
 catch2_lib_dir   := $(catch2_prefix)/lib
 
-catch2_lib         := $(catch2_lib_dir)/libCatch2.a
-catch2_main_lib    := $(catch2_lib_dir)/libCatch2Main.a
+catch2_lib       := $(catch2_lib_dir)/libCatch2.a
+catch2_main_lib  := $(catch2_lib_dir)/libCatch2Main.a
 
 CPPFLAGS += -isystem $(catch2_prefix)/include
 
-$(DEB_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
+$(DEB_TEST_OBJECTS):  $(catch2_lib) $(catch2_main_lib)
 $(ASAN_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
 
 $(DEB_TEST_TARGET) $(ASAN_TEST_TARGET): LDLIBS += -L$(catch2_lib_dir)
