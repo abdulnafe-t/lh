@@ -16,9 +16,9 @@ CC  := clang
 COMPILER := $(CXX)
 
 LDFLAGS += -fuse-ld=lld
-LDLIBS  += -L$(wildcard $(build_lib_dir)/*) -llinenoise
+LDLIBS  += $(addprefix -L,$(wildcard $(build_lib_dir)/*)) -llinenoise
 
-CPPFLAGS += -I$(SRC_DIR)
+CPPFLAGS += -I$(SRC_DIR) -Iinclude
 
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
@@ -75,7 +75,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug run-asan,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug run-asan run-tests,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=line
 endif
 
