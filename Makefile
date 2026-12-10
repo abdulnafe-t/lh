@@ -75,7 +75,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug run-asan run-tests,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug run-asan run-tests check,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=line
 endif
 
@@ -182,8 +182,6 @@ debug: $(DEB_TARGET)
 .PHONY: asan
 ## Build in debug mode with AddressSanitizer
 asan: $(ASAN_TARGET)
-
-$(ASAN_TARGET):
 
 $(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
 
