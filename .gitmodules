@@ -1,3 +1,6 @@
 [submodule "third_party/linenoise"]
 	path = lib/linenoise
 	url = https://github.com/antirez/linenoise
+[submodule "lib/Catch2"]
+	path = lib/Catch2
+	url = https://github.com/catchorg/Catch2/

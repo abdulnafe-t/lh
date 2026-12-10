@@ -4,6 +4,7 @@
 
 #include <array>
 #include <charconv>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <getopt.h>
@@ -76,7 +77,7 @@ int main(int argc, char* argv[]) {
 
                   case '?':
                   default:  {
-                        return 1;
+                        return EXIT_FAILURE;
                   }
                   }
             }
@@ -107,11 +108,11 @@ int main(int argc, char* argv[]) {
                   Frontend::print_mistakes(back.get_mistakes());
             }
 
-            return 0;
+            return EXIT_SUCCESS;
       }
 
       catch (const std::exception& e) {
             Frontend::print_error(e.what());
-            return 1;
+            return EXIT_FAILURE;
       }
 }
