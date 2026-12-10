@@ -67,10 +67,12 @@ int main(int argc, char* argv[]) {
                         break;
                   }
 
+                  Frontend::print_word(back.get_word());
+
                   while (auto question {back.get_next_question()}) {
 
                         const auto input {
-                        Frontend::get_input(back.get_word(), question.value())};
+                        Frontend::get_input(question.value())};
 
                         if (input) {
                               Frontend::print_result(back.test_answer(*input));

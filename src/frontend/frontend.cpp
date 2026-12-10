@@ -29,20 +29,16 @@ namespace Frontend {
             std::println("{}", format_result(res));
       }
 
-      std::optional<std::string> get_input(std::string_view word,
-                                           std::string_view question) {
-
-            auto is_first {true};
+      std::optional<std::string> get_input(std::string_view question) {
+            auto is_first_attempt {true};
             auto user_input {""s};
 
             while (user_input.empty()) {
-                  if (is_first) {
-                        std::println(first_prompt_format, word);
-                        std::println(successive_question_format, question);
-                        is_first = false;
-                  } else {
+                  if (!is_first_attempt) {
                         std::println(empty_input_prompt);
                   }
+
+                  std::println(successive_question_format, question);
 
                   auto line = RL::read_line();
                   if (!line) {
@@ -51,6 +47,7 @@ namespace Frontend {
 
                   user_input = std::move(*line);
                   Utils::trim_in_place(user_input);
+                  is_first_attempt = false;
             }
 
             linenoiseHistoryAdd(user_input.c_str());
@@ -80,5 +77,9 @@ namespace Frontend {
       void print_end_of_word(bool is_last_round) {
             print_message(is_last_round ? final_message
                                         : between_questions_message);
+      }
+
+      void print_word(std::string_view word) {
+            std::println(first_prompt_format, word);
       }
 }

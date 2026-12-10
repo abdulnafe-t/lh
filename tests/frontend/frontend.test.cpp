@@ -101,12 +101,12 @@ TEST_CASE(
       {
             const Stdin_Redirect  stdin_redirect;
             const Stdout_Redirect stdout_redirect;
-            CHECK(Frontend::get_input("你", "pinyin") == std::nullopt);
+            CHECK(Frontend::get_input("pinyin") == std::nullopt);
       }
 
       const Stdin_Redirect  stdin_redirect {"Some user input here"};
       const Stdout_Redirect stdout_redirect;
-      const auto            rl = Frontend::get_input("你", "pinyin");
+      const auto            rl = Frontend::get_input("pinyin");
 
       CHECK(rl != std::nullopt);
       if (rl) {

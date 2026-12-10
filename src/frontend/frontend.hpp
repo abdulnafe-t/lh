@@ -8,8 +8,7 @@
 #include <vector>
 
 namespace Frontend {
-      std::optional<std::string> get_input(std::string_view word,
-                                           std::string_view question);
+      std::optional<std::string> get_input(std::string_view question);
 
       std::string format_result(const Results& res);
       void        print_result(const Results& res);
@@ -21,6 +20,7 @@ namespace Frontend {
       void print_error(std::string_view error_message);
       void print_message(std::string_view message);
       void print_end_of_word(bool is_last_round);
+      void print_word(std::string_view word);
 
       inline constexpr std::string_view between_questions_message {
       "------\nMoving on to the next word..."};
