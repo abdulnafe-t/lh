@@ -247,7 +247,7 @@ tidy-diff: asan
 
 .PHONY: cppcheck
 ## Run cppcheck
-cppcheck: asan
+cppcheck: asan | .cppcheck/
 	$(MESSAGE) "Analyzing with" "cppcheck..."
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
