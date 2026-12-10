@@ -30,8 +30,8 @@ int main(int argc, char* argv[]) {
             | lyra::opt(path, "string")["-p"]["--path"](
             "Absolute path to the DB. If set, takes precedence over "
             "-l,--language")
-            | lyra::opt(iterations, "int")["-i"]["--iterations"](
-            "How many rounds to play")
+            | lyra::opt(iterations,
+                        "int")["-i"]["--iterations"]("How many rounds to play")
             | lyra::opt(language, "string")["-l"]["--language"](
             "Which language to use. Ignored if -p,--path is set");
 
@@ -87,7 +87,6 @@ int main(int argc, char* argv[]) {
             if (!back.get_mistakes().empty()) {
                   Frontend::print_mistakes(back.get_mistakes());
             }
-
             Frontend::print_message(Frontend::goodbye_message);
             return EXIT_SUCCESS;
       }
