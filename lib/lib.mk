@@ -47,9 +47,9 @@ $(ASAN_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
 
 $(DEB_TEST_TARGET) $(ASAN_TEST_TARGET): LDLIBS += -L$(catch2_lib_dir)
 
+.PHONY: catch2
 ## Compile Catch2 into library objects
 catch2: $(catch2_lib) $(catch2_main_lib)
-.PHONY: catch2
 
 $(catch2_lib) $(catch2_main_lib) &: lib/Catch2/CMakeLists.txt | $$(dir $$@)
 	cmake -S lib/Catch2 -B "$(catch2_cmake_dir)" \
@@ -64,12 +64,22 @@ $(catch2_lib) $(catch2_main_lib) &: lib/Catch2/CMakeLists.txt | $$(dir $$@)
 
 distclean: reset-catch2
 
+.PHONY: reset-catch2
+## Remove the Catch2 artifacts. Part of ‘make distclean’
 reset-catch2:
 	$(call REMOVE,$(catch2_prefix))
-.PHONY: reset-catch2
 
 # ==============================================================================
 # Lyra
 # ==============================================================================
 
 CPPFLAGS += -isystem $(lib_dir)/Lyra/include
+
+# ==============================================================================
+# Init
+# ==============================================================================
+
+.PHONY: init-lib
+## Initialize the libraries. Part of ‘make init’
+init-lib:
+	git submodule init

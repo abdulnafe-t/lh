@@ -271,6 +271,12 @@ distclean:
 	$(call REMOVE,$(BUILD_DIR))
 	$(call REMOVE,$(CDB))
 
+# --- Init ---------------------------------------------------------------------
+
+.PHONY: init
+## Initialize the package for building
+init: init-lib
+
 # --- Help ---------------------------------------------------------------------
 
 .PHONY: help
