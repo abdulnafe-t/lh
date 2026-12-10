@@ -6,6 +6,7 @@
 #include "utils/utils.hpp"
 
 #include <format>
+#include <optional>
 #include <print>
 #include <ranges>
 #include <string>
@@ -28,7 +29,8 @@ namespace Frontend {
             std::println("{}", format_result(res));
       }
 
-      std::string get_input(std::string_view word, std::string_view question) {
+      std::optional<std::string> get_input(std::string_view word,
+                                           std::string_view question) {
 
             auto is_first {true};
             auto user_input {""s};
@@ -44,7 +46,7 @@ namespace Frontend {
 
                   auto line = RL::read_line();
                   if (!line) {
-                        continue;
+                        return std::nullopt;
                   }
 
                   user_input = std::move(*line);

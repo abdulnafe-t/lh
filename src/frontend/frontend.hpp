@@ -2,12 +2,14 @@
 
 #include "results/results.hpp"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace Frontend {
-      std::string get_input(std::string_view word, std::string_view question);
+      std::optional<std::string> get_input(std::string_view word,
+                                           std::string_view question);
 
       std::string format_result(const Results& res);
       void        print_result(const Results& res);
@@ -45,6 +47,9 @@ namespace Frontend {
 
       inline constexpr std::string_view empty_input_prompt {
       "Answer the question please."};
+
+      inline constexpr std::string_view goodbye_message {"Ok, bye now!"};
+
       inline constexpr std::string_view zero_rounds_message {
       "Always an honor to be of service."};
 }

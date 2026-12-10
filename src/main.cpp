@@ -101,18 +101,26 @@ int main(int argc, char* argv[]) {
                   }
 
                   while (auto question {back.get_next_question()}) {
-                        Frontend::print_result(
-                        back.test_answer(Frontend::get_input(
-                        back.get_word(), question.value())));
+
+                        const auto input {
+                        Frontend::get_input(back.get_word(), question.value())};
+
+                        if (input) {
+                              Frontend::print_result(back.test_answer(*input));
+                        } else {
+                              goto epilogue;
+                        }
                   }
 
                   Frontend::print_end_of_word(i == iterations);
             }
 
+      epilogue:
             if (!back.get_mistakes().empty()) {
                   Frontend::print_mistakes(back.get_mistakes());
             }
 
+            Frontend::print_message(Frontend::goodbye_message);
             return EXIT_SUCCESS;
       }
 
