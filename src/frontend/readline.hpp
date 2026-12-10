@@ -1,7 +1,6 @@
 #pragma once
 
-#include "linenoise/linenoise.h"
-
+#include <linenoise/linenoise.h>
 #include <memory>
 #include <optional>
 #include <string>

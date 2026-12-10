@@ -32,8 +32,8 @@ catch2_build_dir := $(BUILD_DIR)/lib/catch2
 catch2_lib      := $(catch2_build_dir)/libCatch2.a
 catch2_main_lib := $(catch2_build_dir)/libCatch2Main.a
 
-CPPFLAGS += -I$(BUILD_DIR)/lib/
-CPPFLAGS += -I$(lib_dir)/
+CPPFLAGS += -isystem $(BUILD_DIR)/lib/
+CPPFLAGS += -isystem $(lib_dir)/
 
 catch_cmake_dir := $(catch2_build_dir)/cmake
 

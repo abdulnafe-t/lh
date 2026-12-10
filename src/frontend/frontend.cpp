@@ -1,11 +1,11 @@
 #include "frontend/frontend.hpp"
 
 #include "frontend/readline.hpp"
-#include "linenoise/linenoise.h"
 #include "results/results.hpp"
 #include "utils/utils.hpp"
 
 #include <format>
+#include <linenoise/linenoise.h>
 #include <optional>
 #include <print>
 #include <ranges>
