@@ -16,9 +16,9 @@ CC  := clang
 COMPILER := $(CXX)
 
 LDFLAGS += -fuse-ld=lld
-LDLIBS  += $(addprefix -L,$(wildcard $(build_lib_dir)/*)) -llinenoise
+LDLIBS  += -llinenoise
 
-CPPFLAGS += -I$(SRC_DIR) -isystem include
+CPPFLAGS += -I$(SRC_DIR)
 
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits

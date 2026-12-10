@@ -4,4 +4,3 @@ test-build/
 .cache/
 .cppcheck/
 compile_commands.json
-include/*
