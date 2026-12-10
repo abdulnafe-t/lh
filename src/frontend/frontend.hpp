@@ -45,4 +45,6 @@ namespace Frontend {
 
       inline constexpr std::string_view empty_input_prompt {
       "Answer the question please."};
+      inline constexpr std::string_view zero_rounds_message {
+      "Always an honor to be of service."};
 }

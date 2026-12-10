@@ -66,6 +66,11 @@ int main(int argc, char* argv[]) {
                         }
 
                         iterations = optarg_val;
+                        if (iterations == 0) {
+                              Frontend::print_message(
+                              Frontend::zero_rounds_message);
+                              return EXIT_SUCCESS;
+                        }
                         break;
                   }
 
