@@ -39,6 +39,7 @@ SpaceBeforeRangeBasedForLoopColon: true
 NamespaceIndentation: All
 IndentCaseLabels: false
 LambdaBodyIndentation: Signature
+IndentGotoLabels: OuterIndent
 
 WrapNamespaceBodyWithEmptyLines: Never
 FixNamespaceComments: false
