@@ -5,7 +5,7 @@
 #include "utils/utils.hpp"
 
 #include <format>
-#include <linenoise/linenoise.h>
+#include <isocline.h>
 #include <optional>
 #include <print>
 #include <ranges>
@@ -50,7 +50,6 @@ namespace Frontend {
                   is_first_attempt = false;
             }
 
-            linenoiseHistoryAdd(user_input.c_str());
             return user_input;
       }
 

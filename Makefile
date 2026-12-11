@@ -16,7 +16,7 @@ CC  := clang
 COMPILER := $(CXX)
 
 LDFLAGS += -fuse-ld=lld
-LDLIBS  += -llinenoise
+LDLIBS  += -lisocline
 
 CPPFLAGS += -I$(SRC_DIR)
 
@@ -275,7 +275,7 @@ cppcheck: asan | .cppcheck/
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
 --suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(lib_dir)		\
---suppress=*:lib/linenoise/* --error-exitcode=1
+--error-exitcode=1
 	$(MESSAGE) "Analyzing with" "cppcheck... done"
 
 # --- Clean --------------------------------------------------------------------

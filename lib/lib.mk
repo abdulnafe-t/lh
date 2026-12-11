@@ -1,33 +1,35 @@
 # ==============================================================================
-# linenoise
+# isocline
 # ==============================================================================
 
-linenoise_prefix := $(BUILD_DIR)/lib/linenoise
+isocline_prefix := $(BUILD_DIR)/lib/isocline
 
-linenoise_obj := $(linenoise_prefix)/linenoise.o
-linenoise_lib := $(linenoise_prefix)/liblinenoise.a
+isocline_include_dir := $(lib_dir)/isocline/include
 
-CPPFLAGS += -isystem $(lib_dir)
+isocline_obj := $(isocline_prefix)/isocline.o
+isocline_lib := $(isocline_prefix)/libisocline.a
 
-LDLIBS += -L$(linenoise_prefix)
+CPPFLAGS += -isystem $(isocline_include_dir)
+
+LDLIBS += -L$(isocline_prefix)
 
 $(REL_TARGET) $(DEB_TARGET) $(ASAN_TARGET) $(DEB_TEST_TARGET)	\
-$(ASAN_TEST_TARGET): $(linenoise_lib)
+$(ASAN_TEST_TARGET): $(isocline_lib)
 
-.PHONY: linenoise
-## Compile linenoise into a library object
-linenoise: $(linenoise_lib)
+.PHONY: isocline
+## Compile isocline into a library object
+isocline: $(isocline_lib)
 
-$(linenoise_obj): COMPILER = $(CC)
-$(linenoise_obj): BUILDFLAGS = -Wall -Wextra -O3 -g0 -std=gnu99
-$(linenoise_obj): $(lib_dir)/linenoise/linenoise.c | $$(dir $$@)
+$(isocline_obj): COMPILER = $(CC)
+$(isocline_obj): BUILDFLAGS = -O3 -g0 -std=c99
+$(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 	$(COMPILE)
 	$(POSTCOMPILE)
 
-$(linenoise_lib): $(linenoise_obj)
+$(isocline_lib): $(isocline_obj)
 	$(ARCHIVE)
 
-include $(wildcard $(linenoise_obj:.o=.d))
+include $(wildcard $(isocline_obj:.o=.d))
 
 # ==============================================================================
 # Catch2
