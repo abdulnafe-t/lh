@@ -197,14 +197,12 @@ asan: $(ASAN_TARGET)
 win32: $(WIN_REL_TARGET)
 $(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_REL_TARGET): LDLIBS += -lstdc++exp
-$(eval $(call BUILD,WIN_REL))
 
 .PHONY: win32-debug
 ## Cross-compile for 64-bit Windows with debug symbols
 win32-debug: $(WIN_DEB_TARGET)
 $(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
 $(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
-$(eval $(call BUILD,WIN_DEB))
 
 $(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
 
