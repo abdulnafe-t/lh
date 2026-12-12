@@ -9,6 +9,9 @@ isocline_include_dir := $(lib_dir)/isocline/include
 isocline_obj := $(isocline_prefix)/isocline.o
 isocline_lib := $(isocline_prefix)/libisocline.a
 
+isocline_win32_obj := $(isocline_prefix)/isocline.obj
+isocline_win32_lib := $(isocline_prefix)/isocline.lib
+
 CPPFLAGS += -isystem $(isocline_include_dir)
 
 LDLIBS += -L$(isocline_prefix)
@@ -16,9 +19,11 @@ LDLIBS += -L$(isocline_prefix)
 $(REL_TARGET) $(DEB_TARGET) $(ASAN_TARGET) $(DEB_TEST_TARGET)	\
 $(ASAN_TEST_TARGET): $(isocline_lib)
 
+$(WIN_REL_TARGET) $(WIN_DEB_TARGET): $(isocline_win32_lib)
+
 .PHONY: isocline
 ## Compile isocline into a library object
-isocline: $(isocline_lib)
+isocline: $(isocline_lib) $(isocline_win32_lib)
 
 $(isocline_obj): COMPILER = $(CC)
 $(isocline_obj): BUILDFLAGS = -O3 -g0 -std=c99
@@ -27,6 +32,16 @@ $(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 	$(POSTCOMPILE)
 
 $(isocline_lib): $(isocline_obj)
+	$(ARCHIVE)
+
+$(isocline_win32_obj): COMPILER = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh && $(CC)
+$(isocline_win32_obj): BUILDFLAGS = -O3 -std=c99 $(WIN_CXXFLAGS) $(DEP_FLAGS)
+$(isocline_win32_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
+	$(COMPILE)
+	$(POSTCOMPILE)
+
+$(isocline_win32_lib): AR = llvm-ar --format=coff
+$(isocline_win32_lib): $(isocline_win32_obj)
 	$(ARCHIVE)
 
 include $(wildcard $(isocline_obj:.o=.d))

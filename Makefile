@@ -27,8 +27,8 @@ ifneq ($(MAKE_TERMERR),)
 BASE_CXXFLAGS += -fdiagnostics-color=always
 endif
 
-REL_CXXFLAGS  ?= -O3 -g0    -DNDEBUG
-DEB_CXXFLAGS  ?= -O0 -ggdb3 -DDEBUG
+REL_CXXFLAGS  ?= -O3 -DNDEBUG
+DEB_CXXFLAGS  ?= -O0 -DDEBUG -ggdb3
 
 DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
 CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
@@ -39,8 +39,7 @@ DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 ASAN_FLAGS := $(DEB_FLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer	\
 -fno-sanitize-recover=all
 
-WIN_LDFLAGS  += -static -pthread
-WIN_CXXFLAGS += --target=x86_64-w64-mingw32
+WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS -fms-runtime-lib=dll
 
 WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
 WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
@@ -53,14 +52,13 @@ TEST_DIR  := tests
 REL_DIR   := $(BUILD_DIR)/release
 DEB_DIR   := $(BUILD_DIR)/debug
 ASAN_DIR  := $(BUILD_DIR)/asan
+WIN_REL_DIR := $(BUILD_DIR)/win32
+WIN_DEB_DIR := $(BUILD_DIR)/win32-debug
 
 lib_dir := lib
 build_lib_dir := $(BUILD_DIR)/$(lib_dir)
 
 CDB := compile_commands.json
-
-WIN_REL_DIR := win32
-WIN_DEB_DIR := win32-debug
 
 PREFIX     ?= $(HOME)/.local
 INS_DIR    := $(PREFIX)/bin
@@ -193,16 +191,15 @@ debug: $(DEB_TARGET)
 asan: $(ASAN_TARGET)
 
 .PHONY: win32
-## Cross-compile for 64-bit Windows (needs MinGW-w64)
+## Cross-compile for 64-bit Windows
 win32: $(WIN_REL_TARGET)
 $(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
-$(WIN_REL_TARGET): LDLIBS += -lstdc++exp
+$(WIN_REL_TARGET): COMPILER = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh && $(CXX)
 
 .PHONY: win32-debug
 ## Cross-compile for 64-bit Windows with debug symbols
 win32-debug: $(WIN_DEB_TARGET)
 $(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
-$(WIN_DEB_TARGET): LDLIBS += -lstdc++exp
 
 $(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
 
