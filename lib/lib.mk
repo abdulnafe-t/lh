@@ -6,11 +6,11 @@ isocline_prefix := $(BUILD_DIR)/lib/isocline
 
 isocline_include_dir := $(lib_dir)/isocline/include
 
-isocline_obj := $(isocline_prefix)/isocline.o
-isocline_lib := $(isocline_prefix)/libisocline.a
+isocline_obj := $(isocline_prefix)/isocline.$(OBJEXT)
+isocline_lib := $(isocline_prefix)/libisocline.$(LIBEXT)
 
-isocline_win32_obj := $(isocline_prefix)/isocline.obj
-isocline_win32_lib := $(isocline_prefix)/isocline.lib
+isocline_win32_obj := $(isocline_prefix)/isocline-win32.$(WIN_OBJEXT)
+isocline_win32_lib := $(isocline_prefix)/isocline.$(WIN_LIBEXT)
 
 CPPFLAGS += -isystem $(isocline_include_dir)
 
@@ -34,8 +34,9 @@ $(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 $(isocline_lib): $(isocline_obj)
 	$(ARCHIVE)
 
-$(isocline_win32_obj): COMPILER = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh && $(CC)
-$(isocline_win32_obj): BUILDFLAGS = -O3 -std=c99 $(WIN_CXXFLAGS) $(DEP_FLAGS)
+$(isocline_win32_obj): COMPILER = $(CC)
+$(isocline_win32_obj): COMP_ENV = $(WIN_ENV)
+$(isocline_win32_obj): BUILDFLAGS = -O3 -std=c99 $(WIN_CXXFLAGS)
 $(isocline_win32_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 	$(COMPILE)
 	$(POSTCOMPILE)
@@ -44,7 +45,7 @@ $(isocline_win32_lib): AR = llvm-ar --format=coff
 $(isocline_win32_lib): $(isocline_win32_obj)
 	$(ARCHIVE)
 
-include $(wildcard $(isocline_obj:.o=.d))
+include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win32_obj))))
 
 # ==============================================================================
 # Catch2

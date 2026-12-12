@@ -7,6 +7,7 @@ TARGET_NAME := lh
 # --- Build configurations -----------------------------------------------------
 
 CONFIGS := DEB REL ASAN WIN_REL WIN_DEB
+WIN_CONFIGS := $(filter WIN_%,$(CONFIGS))
 
 # --- Compiler settings --------------------------------------------------------
 
@@ -14,6 +15,15 @@ CXX := clang++
 CC  := clang
 
 COMPILER := $(CXX)
+
+OBJEXT      := o
+LIBEXT      := a
+WIN_OBJEXT := obj
+WIN_LIBEXT := lib
+WIN_EXEEXT := .exe
+
+$(foreach c,$(CONFIGS),$(eval $(c)_OBJEXT := \
+  $(if $(filter $(WIN_CONFIGS),$(c)),$(WIN_OBJEXT),$(OBJEXT))))
 
 LDFLAGS += -fuse-ld=lld
 LDLIBS  += -lisocline
@@ -30,8 +40,8 @@ endif
 REL_CXXFLAGS  ?= -O3 -DNDEBUG
 DEB_CXXFLAGS  ?= -O0 -DDEBUG -ggdb3
 
-DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(@:.o=.Td)"
-CDB_FLAGS = -MJ "$(@:.o=.Tjson)"
+DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(basename $@).Td"
+CDB_FLAGS = -MJ "$(basename $@).Tjson"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
@@ -39,10 +49,13 @@ DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 ASAN_FLAGS := $(DEB_FLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer	\
 -fno-sanitize-recover=all
 
-WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS -fms-runtime-lib=dll
+WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS	\
+-fms-runtime-lib=dll
 
 WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
 WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
+
+WIN_ENV = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh &&
 
 # --- Files & directories ------------------------------------------------------
 
@@ -69,12 +82,14 @@ SRC_DIRS := $(shell find $(SRC_DIR) -type d)
 
 define PREPARE
 $(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)$(2)
-$(1)_OBJECTS := $$(patsubst $(SRC_DIR)/%.cpp,$($(1)_DIR)/%.o,$(SOURCES))
-$(1)_DEPS    := $$($(1)_OBJECTS:.o=.d)
-$(1)_CDBS    := $$($(1)_OBJECTS:.o=.json)
+$(1)_OBJECTS := $$(patsubst					\
+$(SRC_DIR)/%.cpp,$($(1)_DIR)/%.$($(1)_OBJEXT),$(SOURCES))
+$(1)_DEPS    := $$($(1)_OBJECTS:.$($(1)_OBJEXT)=.d)
+$(1)_CDBS    := $$($(1)_OBJECTS:.$($(1)_OBJEXT)=.json)
 endef
 
-$(foreach c,$(CONFIGS),$(eval $(call PREPARE,$(c))))
+$(foreach c,$(CONFIGS),$(eval $(call PREPARE,$(c),$(if $(filter	\
+  $(WIN_CONFIGS),$(c)),$(WIN_EXEEXT)))))
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -111,28 +126,29 @@ $(V).SILENT:
 # --- Canned recipes -----------------------------------------------------------
 
 define COMPILE
-$(COMPILER) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
+$(COMP_ENV) $(COMPILER) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
 endef
 
 define POSTCOMPILE
-mv -f "$(@:.o=.Td)" "$(@:.o=.d)"                         &&  \
-$(if $(CDB_FLAGS),mv -f "$(@:.o=.Tjson)" "$(@:.o=.json)" &&) \
-touch "$@"                                               &&  \
+mv -f "$(basename $@).Td" "$(basename $@).d"                         &&  \
+$(if $(CDB_FLAGS),mv -f "$(basename $@).Tjson" "$(basename $@).json" &&) \
+touch "$@"                                                           &&  \
 $(MESSAGE) Compiled "$@"
 endef
 
 define LINK
-$(COMPILER) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
+$(COMP_ENV) $(COMPILER) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.obj %.a %.lib,$^)	\
+$(LDLIBS)
 endef
 
 define POSTLINK
-sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                  \
-$(patsubst %.o,%.json,$(filter %.o,$^)) > "$(dir $@)"$(CDB)        && \
-$(MESSAGE) Generated "$(dir $@)$(CDB)"                             && \
-ln -fsr "$(dir $@)"$(CDB) .                                        && \
-$(MESSAGE) "`tput bold`:: Top-level $(CDB) now points to"             \
-"$(dir $@)$(CDB)`tput sgr0`"                                       && \
-touch "$@"                                                         && \
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                          \
+$(addsuffix .json,$(basename $(filter %.o %.obj,$^))) > "$(dir $@)"$(CDB)  && \
+$(MESSAGE) Generated "$(dir $@)$(CDB)"                                     && \
+ln -fsr "$(dir $@)"$(CDB) .                                                && \
+$(MESSAGE) "`tput bold`:: Top-level $(CDB) now points to"                     \
+"$(dir $@)$(CDB)`tput sgr0`"                                               && \
+touch "$@"                                                                 && \
 $(MESSAGE) Linked "$@"
 endef
 
@@ -148,9 +164,8 @@ $($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
 	$$(LINK)
 	$$(POSTLINK)
 
-$($(1)_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_DIR)/%.o: $(SRC_DIR)/%.cpp           \
-$($(1)_DIR)/%.d Makefile                    \
+$($(1)_DIR)/%.$($(1)_OBJEXT): BUILDFLAGS = $($(1)_FLAGS)
+$($(1)_DIR)/%.$($(1)_OBJEXT): $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d Makefile	\
 $($(1)_DIR)/%.json | $$$$(dir $$$$@)
 	$$(COMPILE)
 	$$(POSTCOMPILE)
@@ -193,13 +208,12 @@ asan: $(ASAN_TARGET)
 .PHONY: win32
 ## Cross-compile for 64-bit Windows
 win32: $(WIN_REL_TARGET)
-$(WIN_REL_TARGET): LDFLAGS += $(WIN_LDFLAGS)
-$(WIN_REL_TARGET): COMPILER = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh && $(CXX)
+$(WIN_REL_TARGET): COMP_ENV = $(WIN_ENV)
 
 .PHONY: win32-debug
 ## Cross-compile for 64-bit Windows with debug symbols
 win32-debug: $(WIN_DEB_TARGET)
-$(WIN_DEB_TARGET): LDFLAGS += $(WIN_LDFLAGS)
+$(WIN_DEB_TARGET): COMP_ENV = $(WIN_ENV)
 
 $(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
 
@@ -338,8 +352,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(foreach c,$(CONFIGS),$(wildcard $(c)_DEPS))
-
+include $(foreach c,$(CONFIGS),$(wildcard $($(c)_DEPS)))
 include $(TEST_DIR)/tests.mk
-
 include $(lib_dir)/lib.mk
