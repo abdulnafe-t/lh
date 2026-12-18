@@ -5,46 +5,46 @@
 # --- Test configurations ------------------------------------------------------
 
 # Main-build configurations that get a test suite
-TEST_CONFIGS := DEB
+test_configs := deb
 
 # --- Files & directories ------------------------------------------------------
 
-TEST_BUILD_DIR := $(BUILD_DIR)/tests
+test_build_dir := $(build_dir)/tests
 
-TEST_SRC      := $(shell find "$(TEST_DIR)" -name "*.test.cpp")
-TEST_SRC_DIRS := $(shell find "$(TEST_DIR)" -type d)
+test_src      := $(shell find "$(test_dir)" -name "*.test.cpp")
+test_src_dirs := $(shell find "$(test_dir)" -type d)
 
-define PREPARE_TEST
-$(1)_TEST_DIR     := $(TEST_BUILD_DIR)/$(notdir $($(1)_DIR))
-$(1)_TEST_TARGET := $(TEST_BUILD_DIR)/$(notdir	\
-$($(1)_DIR))/$(TARGET_NAME)_tests
-$(1)_TEST_OBJECTS := $$(patsubst $(TEST_DIR)/%.cpp,$(TEST_BUILD_DIR)/$(notdir	\
-$($(1)_DIR))/%.o,$(TEST_SRC))
-$(1)_TEST_DEPS    := $$($(1)_TEST_OBJECTS:.o=.d)
-$(1)_TEST_SUT     := $$(filter-out $($(1)_DIR)/main.o,$$($(1)_OBJECTS))
+define prepare_test
+$(1)_test_dir     := $(test_build_dir)/$(notdir $($(1)_dir))
+$(1)_test_target  := $(test_build_dir)/$(notdir	\
+$($(1)_dir))/$(target_name)_tests
+$(1)_test_objects := $$(patsubst $(test_dir)/%.cpp,$(test_build_dir)/$(notdir	\
+$($(1)_dir))/%.o,$(test_src))
+$(1)_test_deps    := $$($(1)_test_objects:.o=.d)
+$(1)_test_sut     := $$(filter-out $($(1)_dir)/main.o,$$($(1)_objects))
 endef
 
-define BUILD_TEST
-$($(1)_TEST_TARGET): BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_TEST_TARGET): LDLIBS += -lCatch2Main -lCatch2
-$($(1)_TEST_TARGET): $($(1)_TEST_OBJECTS) $($(1)_TEST_SUT) $(TEST_SRC_DIRS)	\
-$(SRC_DIRS) | $$$$(dir $$$$@)
-	$$(LINK)
-	$$(MESSAGE) Linked "$$@"
+define build_test
+$($(1)_test_target): build_flags = $($(1)_flags)
+$($(1)_test_target): LDLIBS += -lCatch2Main -lCatch2
+$($(1)_test_target): $($(1)_test_objects) $($(1)_test_sut) $(test_src_dirs)	\
+$(src_dirs) | $$$$(dir $$$$@)
+	$$(link)
+	$$(message) Linked "$$@"
 
-$($(1)_TEST_DIR)/%.o: BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_TEST_DIR)/%.o: CDB_FLAGS =
-$($(1)_TEST_DIR)/%.o: CPPFLAGS += -I$(TEST_DIR)
-$($(1)_TEST_DIR)/%.o: $(TEST_DIR)/%.cpp $($(1)_TEST_DIR)/%.d Makefile	\
-$(TEST_DIR)/tests.mk | $$$$(dir $$$$@)
-	$$(COMPILE)
-	$$(POSTCOMPILE)
+$($(1)_test_dir)/%.o: build_flags = $($(1)_flags)
+$($(1)_test_dir)/%.o: cdb_flags =
+$($(1)_test_dir)/%.o: CPPFLAGS += -I$(test_dir)
+$($(1)_test_dir)/%.o: $(test_dir)/%.cpp $($(1)_test_dir)/%.d Makefile	\
+$(test_dir)/tests.mk | $$$$(dir $$$$@)
+	$$(compile)
+	$$(postcompile)
 
-$($(1)_TEST_DEPS):
+$($(1)_test_deps):
 endef
 
-$(foreach c,$(TEST_CONFIGS),$(eval $(call PREPARE_TEST,$(c))))
-$(foreach c,$(TEST_CONFIGS),$(eval $(call BUILD_TEST,$(c))))
+$(foreach c,$(test_configs),$(eval $(call prepare_test,$(c))))
+$(foreach c,$(test_configs),$(eval $(call build_test,$(c))))
 
 # ==============================================================================
 # === Rules
@@ -54,12 +54,12 @@ $(foreach c,$(TEST_CONFIGS),$(eval $(call BUILD_TEST,$(c))))
 
 .PHONY: build-tests-debug
 ## Build test suite without sanitizers
-build-tests-debug: $(DEB_TEST_TARGET)
+build-tests-debug: $(deb_test_target)
 
 .PHONY: run-tests-debug
 ## Run the test suite without sanitizers
-run-tests-debug: $(DEB_TEST_TARGET)
-	"./$(DEB_TEST_TARGET)"
+run-tests-debug: $(deb_test_target)
+	"./$(deb_test_target)"
 
 .PHONY: build-tests
 ## Equivalent to ‘make build-tests-debug’
@@ -76,6 +76,6 @@ clean: clean-tests
 .PHONY: clean-tests
 ## Clean up the tests subdirectory. Part of ‘make clean’
 clean-tests:
-	$(call REMOVE,$(TEST_BUILD_DIR))
+	$(call remove,$(test_build_dir))
 
-include $(wildcard $(foreach c,$(TEST_CONFIGS),$($(c)_TEST_DEPS)))
+include $(wildcard $(foreach c,$(test_configs),$($(c)_test_deps)))

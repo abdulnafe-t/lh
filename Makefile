@@ -2,33 +2,33 @@
 # === Variables
 # ==============================================================================
 
-TARGET_NAME := lh
+target_name := lh
 
 # --- Build configurations -----------------------------------------------------
 
-CONFIGS := DEB REL WIN_REL WIN_DEB
-WIN_CONFIGS := $(filter WIN_%,$(CONFIGS))
+configs     := deb rel win_rel win_deb
+win_configs := $(filter win_%,$(configs))
 
 # --- Compiler settings --------------------------------------------------------
 
 CXX := clang++
 CC  := clang
 
-COMPILER := $(CXX)
+compiler := $(CXX)
 
-OBJEXT      := o
-LIBEXT      := a
-WIN_OBJEXT := obj
-WIN_LIBEXT := lib
-WIN_EXEEXT := .exe
+objext     := o
+libext     := a
+win_objext := obj
+win_libext := lib
+win_exeext := .exe
 
-$(foreach c,$(CONFIGS),$(eval $(c)_OBJEXT := \
-  $(if $(filter $(WIN_CONFIGS),$(c)),$(WIN_OBJEXT),$(OBJEXT))))
+$(foreach c,$(configs),$(eval $(c)_objext := \
+  $(if $(filter $(win_configs),$(c)),$(win_objext),$(objext))))
 
 LDFLAGS += -fuse-ld=lld
 LDLIBS  += -lisocline
 
-CPPFLAGS += -I$(SRC_DIR)
+CPPFLAGS += -I$(src_dir)
 
 BASE_CXXFLAGS ?= -std=c++23 -pedantic-errors -Werror -Wshadow -Wall -Wextra	\
 -Wconversion -Wsign-conversion -Wnrvo -Wtype-limits
@@ -41,52 +41,52 @@ REL_CXXFLAGS  ?= -O3 -DNDEBUG
 DEB_CXXFLAGS ?= -O0 -DDEBUG -ggdb3 -fsanitize=address,undefined	\
 -fno-omit-frame-pointer -fno-sanitize-recover=all
 
-DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(basename $@).Td"
-CDB_FLAGS = -MJ "$(basename $@).Tjson"
+dep_flags = -MT "$@" -MMD -MP -MF "$(basename $@).Td"
+cdb_flags = -MJ "$(basename $@).Tjson"
 
-REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
-DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
+rel_flags := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
+deb_flags := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
 WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS	\
 -fms-runtime-lib=dll
 
-WIN_REL_FLAGS := $(REL_FLAGS) $(WIN_CXXFLAGS)
-WIN_DEB_FLAGS := $(DEB_FLAGS) $(WIN_CXXFLAGS)
+win_rel_flags := $(rel_flags) $(WIN_CXXFLAGS)
+win_deb_flags := $(deb_flags) $(WIN_CXXFLAGS)
 
-WIN_ENV = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh &&
+win_env = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh &&
 
 # --- Files & directories ------------------------------------------------------
 
-SRC_DIR   := src
-BUILD_DIR := build
-TEST_DIR  := tests
-REL_DIR   := $(BUILD_DIR)/release
-DEB_DIR   := $(BUILD_DIR)/debug
-WIN_REL_DIR := $(BUILD_DIR)/win32
-WIN_DEB_DIR := $(BUILD_DIR)/win32-debug
+src_dir     := src
+build_dir   := build
+test_dir    := tests
+rel_dir     := $(build_dir)/release
+deb_dir     := $(build_dir)/debug
+win_rel_dir := $(build_dir)/win32
+win_deb_dir := $(build_dir)/win32-debug
 
 lib_dir := lib
-build_lib_dir := $(BUILD_DIR)/$(lib_dir)
+build_lib_dir := $(build_dir)/$(lib_dir)
 
-CDB := compile_commands.json
+cdb := compile_commands.json
 
 PREFIX     ?= $(HOME)/.local
-INS_DIR    := $(PREFIX)/bin
-INS_TARGET := $(INS_DIR)/$(TARGET_NAME)
+ins_dir    := $(PREFIX)/bin
+ins_target := $(ins_dir)/$(target_name)
 
-SOURCES  := $(shell find $(SRC_DIR) -name "*.cpp")
-SRC_DIRS := $(shell find $(SRC_DIR) -type d)
+sources  := $(shell find $(src_dir) -name "*.cpp")
+src_dirs := $(shell find $(src_dir) -type d)
 
-define PREPARE
-$(1)_TARGET  := $($(1)_DIR)/$(TARGET_NAME)$(2)
-$(1)_OBJECTS := $$(patsubst					\
-$(SRC_DIR)/%.cpp,$($(1)_DIR)/%.$($(1)_OBJEXT),$(SOURCES))
-$(1)_DEPS    := $$($(1)_OBJECTS:.$($(1)_OBJEXT)=.d)
-$(1)_CDBS    := $$($(1)_OBJECTS:.$($(1)_OBJEXT)=.json)
+define prepare
+$(1)_target  := $($(1)_dir)/$(target_name)$(2)
+$(1)_objects := $$(patsubst					\
+$(src_dir)/%.cpp,$($(1)_dir)/%.$($(1)_objext),$(sources))
+$(1)_deps    := $$($(1)_objects:.$($(1)_objext)=.d)
+$(1)_cdbs    := $$($(1)_objects:.$($(1)_objext)=.json)
 endef
 
-$(foreach c,$(CONFIGS),$(eval $(call PREPARE,$(c),$(if $(filter	\
-  $(WIN_CONFIGS),$(c)),$(WIN_EXEEXT)))))
+$(foreach c,$(configs),$(eval $(call prepare,$(c),$(if $(filter	\
+  $(win_configs),$(c)),$(win_exeext)))))
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -122,95 +122,95 @@ $(V).SILENT:
 
 # --- Canned recipes -----------------------------------------------------------
 
-define COMPILE
-$(COMP_ENV) $(COMPILER) -o "$@" -c "$<" $(CPPFLAGS) $(BUILDFLAGS) $(DEP_FLAGS) $(CDB_FLAGS)
+define compile
+$(comp_env) $(compiler) -o "$@" -c "$<" $(CPPFLAGS) $(build_flags) $(dep_flags) $(cdb_flags)
 endef
 
-define POSTCOMPILE
+define postcompile
 mv -f "$(basename $@).Td" "$(basename $@).d"                         &&  \
-$(if $(CDB_FLAGS),mv -f "$(basename $@).Tjson" "$(basename $@).json" &&) \
+$(if $(cdb_flags),mv -f "$(basename $@).Tjson" "$(basename $@).json" &&) \
 touch "$@"                                                           &&  \
-$(MESSAGE) Compiled "$@"
+$(message) Compiled "$@"
 endef
 
-define LINK
-$(COMP_ENV) $(COMPILER) $(BUILDFLAGS) $(LDFLAGS) -o "$@" $(filter %.o %.obj %.a %.lib,$^)	\
+define link
+$(comp_env) $(compiler) $(build_flags) $(LDFLAGS) -o "$@" $(filter %.o %.obj %.a %.lib,$^)	\
 $(LDLIBS)
 endef
 
-define POSTLINK
+define postlink
 sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                          \
-$(addsuffix .json,$(basename $(filter %.o %.obj,$^))) > "$(dir $@)"$(CDB)  && \
-$(MESSAGE) Generated "$(dir $@)$(CDB)"                                     && \
-ln -fsr "$(dir $@)"$(CDB) .                                                && \
-$(MESSAGE) "`tput bold`:: Top-level $(CDB) now points to"                     \
-"$(dir $@)$(CDB)`tput sgr0`"                                               && \
+$(addsuffix .json,$(basename $(filter %.o %.obj,$^))) > "$(dir $@)"$(cdb)  && \
+$(message) Generated "$(dir $@)$(cdb)"                                     && \
+ln -fsr "$(dir $@)"$(cdb) .                                                && \
+$(message) "`tput bold`:: Top-level $(cdb) now points to"                     \
+"$(dir $@)$(cdb)`tput sgr0`"                                               && \
 touch "$@"                                                                 && \
-$(MESSAGE) Linked "$@"
+$(message) Linked "$@"
 endef
 
-define ARCHIVE
+define archive
 	$(AR) rcs "$@" "$<"
-	$(MESSAGE) Archived "$@"
+	$(message) Archived "$@"
 endef
 
-define BUILD
-$($(1)_TARGET): BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_TARGET): $($(1)_OBJECTS) $(SRC_DIRS) \
-$($(1)_DIR)/$(CDB) | $$$$(dir $$$$@) $(CDB)
-	$$(LINK)
-	$$(POSTLINK)
+define build
+$($(1)_target): build_flags = $($(1)_flags)
+$($(1)_target): $($(1)_objects) $(src_dirs) \
+$($(1)_dir)/$(cdb) | $$$$(dir $$$$@) $(cdb)
+	$$(link)
+	$$(postlink)
 
-$($(1)_DIR)/%.$($(1)_OBJEXT): BUILDFLAGS = $($(1)_FLAGS)
-$($(1)_DIR)/%.$($(1)_OBJEXT): $(SRC_DIR)/%.cpp $($(1)_DIR)/%.d Makefile	\
-$($(1)_DIR)/%.json | $$$$(dir $$$$@)
-	$$(COMPILE)
-	$$(POSTCOMPILE)
+$($(1)_dir)/%.$($(1)_objext): build_flags = $($(1)_flags)
+$($(1)_dir)/%.$($(1)_objext): $(src_dir)/%.cpp $($(1)_dir)/%.d Makefile	\
+$($(1)_dir)/%.json | $$$$(dir $$$$@)
+	$$(compile)
+	$$(postcompile)
 
-$($(1)_DEPS):
-$($(1)_CDBS):
-$($(1)_DIR)/$(CDB):
+$($(1)_deps):
+$($(1)_cdbs):
+$($(1)_dir)/$(cdb):
 endef
 
-define REMOVE
+define remove
 $(if $(wildcard $(1)),
-$(RM) -r -- "$(1)" && $(MESSAGE) Removed "$(1)")
+$(RM) -r -- "$(1)" && $(message) Removed "$(1)")
 endef
 
-define MESSAGE
+define message
 printf '%-15s %s\n'
 endef
 
 # --- Directories --------------------------------------------------------------
 
 %/:
-	mkdir -p "$@" && $(MESSAGE) Created "$@"
+	mkdir -p "$@" && $(message) Created "$@"
 
 # --- Build --------------------------------------------------------------------
 
 .PHONY: release
 ## Build in release mode
-release: $(REL_TARGET)
+release: $(rel_target)
 
-$(REL_TARGET): LDFLAGS += -s
+$(rel_target): LDFLAGS += -s
 
 .PHONY: debug
 ## Build in debug mode
-debug: $(DEB_TARGET)
+debug: $(deb_target)
 
 .PHONY: win32
 ## Cross-compile for 64-bit Windows
-win32: $(WIN_REL_TARGET)
-$(WIN_REL_TARGET): COMP_ENV = $(WIN_ENV)
+win32: $(win_rel_target)
+$(win_rel_target): comp_env = $(win_env)
 
 .PHONY: win32-debug
 ## Cross-compile for 64-bit Windows with debug symbols
-win32-debug: $(WIN_DEB_TARGET)
-$(WIN_DEB_TARGET): COMP_ENV = $(WIN_ENV)
+win32-debug: $(win_deb_target)
+$(win_deb_target): comp_env = $(win_env)
 
-$(foreach c,$(CONFIGS),$(eval $(call BUILD,$(c))))
+$(foreach c,$(configs),$(eval $(call build,$(c))))
 
-$(CDB):
+$(cdb):
 
 # --- Run ----------------------------------------------------------------------
 
@@ -220,29 +220,29 @@ run: run-debug
 
 .PHONY: run-release
 ## Run the release build; build it first if necessary
-run-release: $(REL_TARGET)
-	"./$(REL_TARGET)"
+run-release: $(rel_target)
+	"./$(rel_target)"
 
 .PHONY: run-debug
 ## Run the debug build; build it first if necessary
-run-debug: $(DEB_TARGET)
-	"./$(DEB_TARGET)"
+run-debug: $(deb_target)
+	"./$(deb_target)"
 
 # --- Install ------------------------------------------------------------------
 
 .PHONY: install
 ## Install the release build on the system; build it first if necessary
-install: $(INS_TARGET)
+install: $(ins_target)
 
-$(INS_TARGET): $(REL_TARGET) | $$(dir $$@)
-	install -m 755 -- "$(REL_TARGET)" "$(INS_TARGET)" && \
-	$(MESSAGE) Installed "$(INS_TARGET)"
+$(ins_target): $(rel_target) | $$(dir $$@)
+	install -m 755 -- "$(rel_target)" "$(ins_target)" && \
+	$(message) Installed "$(ins_target)"
 
 .PHONY: uninstall
 ## Uninstall lh
 uninstall:
-	$(if $(wildcard $(INS_TARGET)), \
-	$(call REMOVE,$(INS_TARGET)))
+	$(if $(wildcard $(ins_target)), \
+	$(call remove,$(ins_target)))
 
 # --- Static analysis ----------------------------------------------------------
 
@@ -253,44 +253,44 @@ check: debug tidy cppcheck run-tests
 .PHONY: tidy
 ## Run clang-tidy
 tidy: debug
-	$(MESSAGE) "Analyzing with" "clang-tidy..."
-	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(SOURCES)
-	$(MESSAGE) "Analyzing with" "clang-tidy... done"
+	$(message) "Analyzing with" "clang-tidy..."
+	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(sources)
+	$(message) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged changes
 tidy-diff: debug
-	$(MESSAGE) "Analyzing with" "clang-tidy-diff..."
+	$(message) "Analyzing with" "clang-tidy-diff..."
 	git diff --cached -U0 --diff-filter=ACMR |			\
 /usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"
-	$(MESSAGE) "Analyzing with" "clang-tidy-diff... done"
+	$(message) "Analyzing with" "clang-tidy-diff... done"
 
 .PHONY: cppcheck
 ## Run cppcheck
 cppcheck: debug | .cppcheck/
-	$(MESSAGE) "Analyzing with" "cppcheck..."
-	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
+	$(message) "Analyzing with" "cppcheck..."
+	cppcheck --project=$(cdb) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
---suppress=checkersReport -I$(SRC_DIR) -I$(TEST_DIR) -I$(lib_dir)		\
+--suppress=checkersReport -I$(src_dir) -I$(test_dir) -I$(lib_dir)		\
 --error-exitcode=1
-	$(MESSAGE) "Analyzing with" "cppcheck... done"
+	$(message) "Analyzing with" "cppcheck... done"
 
 # --- Clean --------------------------------------------------------------------
 
 .PHONY: clean
 ## Remove all build artifacts except external libraries
 clean:
-	$(call REMOVE,$(REL_DIR))
-	$(call REMOVE,$(DEB_DIR))
-	$(call REMOVE,$(WIN_REL_DIR))
-	$(call REMOVE,$(WIN_DEB_DIR))
-	$(call REMOVE,$(CDB))
+	$(call remove,$(rel_dir))
+	$(call remove,$(deb_dir))
+	$(call remove,$(win_rel_dir))
+	$(call remove,$(win_deb_dir))
+	$(call remove,$(cdb))
 
 .PHONY: distclean
 ## Remove all build artifacts
 distclean:
-	$(call REMOVE,$(BUILD_DIR))
-	$(call REMOVE,$(CDB))
+	$(call remove,$(build_dir))
+	$(call remove,$(cdb))
 
 # --- Init ---------------------------------------------------------------------
 
@@ -339,6 +339,6 @@ help:
 		printf "\n"; \
 	}'
 
-include $(foreach c,$(CONFIGS),$(wildcard $($(c)_DEPS)))
-include $(TEST_DIR)/tests.mk
+include $(foreach c,$(configs),$(wildcard $($(c)_deps)))
+include $(test_dir)/tests.mk
 include $(lib_dir)/lib.mk

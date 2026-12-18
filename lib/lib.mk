@@ -2,47 +2,47 @@
 # isocline
 # ==============================================================================
 
-isocline_prefix := $(BUILD_DIR)/lib/isocline
+isocline_prefix := $(build_dir)/lib/isocline
 
 isocline_include_dir := $(lib_dir)/isocline/include
 
-isocline_obj := $(isocline_prefix)/isocline.$(OBJEXT)
-isocline_lib := $(isocline_prefix)/libisocline.$(LIBEXT)
+isocline_obj := $(isocline_prefix)/isocline.$(objext)
+isocline_lib := $(isocline_prefix)/libisocline.$(libext)
 
-isocline_win32_obj := $(isocline_prefix)/isocline-win32.$(WIN_OBJEXT)
-isocline_win32_lib := $(isocline_prefix)/isocline.$(WIN_LIBEXT)
+isocline_win32_obj := $(isocline_prefix)/isocline-win32.$(win_objext)
+isocline_win32_lib := $(isocline_prefix)/isocline.$(win_libext)
 
 CPPFLAGS += -isystem $(isocline_include_dir)
 
 LDLIBS += -L$(isocline_prefix)
 
-$(REL_TARGET) $(DEB_TARGET) $(DEB_TEST_TARGET): $(isocline_lib)
+$(rel_target) $(deb_target) $(deb_test_target): $(isocline_lib)
 
-$(WIN_REL_TARGET) $(WIN_DEB_TARGET): $(isocline_win32_lib)
+$(win_rel_target) $(win_deb_target): $(isocline_win32_lib)
 
 .PHONY: isocline
 ## Compile isocline into a library object
 isocline: $(isocline_lib) $(isocline_win32_lib)
 
-$(isocline_obj): COMPILER = $(CC)
-$(isocline_obj): BUILDFLAGS = -O3 -g0 -std=c99
+$(isocline_obj): compiler = $(CC)
+$(isocline_obj): build_flags = -O3 -g0 -std=c99
 $(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
-	$(COMPILE)
-	$(POSTCOMPILE)
+	$(compile)
+	$(postcompile)
 
 $(isocline_lib): $(isocline_obj)
-	$(ARCHIVE)
+	$(archive)
 
-$(isocline_win32_obj): COMPILER = $(CC)
-$(isocline_win32_obj): COMP_ENV = $(WIN_ENV)
-$(isocline_win32_obj): BUILDFLAGS = -O3 -std=c99 $(WIN_CXXFLAGS)
+$(isocline_win32_obj): compiler = $(CC)
+$(isocline_win32_obj): comp_env = $(win_env)
+$(isocline_win32_obj): build_flags = -O3 -std=c99 $(WIN_CXXFLAGS)
 $(isocline_win32_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
-	$(COMPILE)
-	$(POSTCOMPILE)
+	$(compile)
+	$(postcompile)
 
 $(isocline_win32_lib): AR = llvm-ar --format=coff
 $(isocline_win32_lib): $(isocline_win32_obj)
-	$(ARCHIVE)
+	$(archive)
 
 include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win32_obj))))
 
@@ -50,7 +50,7 @@ include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win32_ob
 # Catch2
 # ==============================================================================
 
-catch2_prefix    := $(BUILD_DIR)/lib/catch2
+catch2_prefix    := $(build_dir)/lib/catch2
 catch2_cmake_dir := $(catch2_prefix)/cmake
 catch2_lib_dir   := $(catch2_prefix)/lib
 
@@ -59,9 +59,9 @@ catch2_main_lib  := $(catch2_lib_dir)/libCatch2Main.a
 
 CPPFLAGS += -isystem $(catch2_prefix)/include
 
-$(DEB_TEST_OBJECTS):  $(catch2_lib) $(catch2_main_lib)
+$(deb_test_objects):  $(catch2_lib) $(catch2_main_lib)
 
-$(DEB_TEST_TARGET): LDLIBS += -L$(catch2_lib_dir)
+$(deb_test_target): LDLIBS += -L$(catch2_lib_dir)
 
 .PHONY: catch2
 ## Compile Catch2 into library objects
@@ -83,7 +83,7 @@ distclean: reset-catch2
 .PHONY: reset-catch2
 ## Remove the Catch2 artifacts. Part of ‘make distclean’
 reset-catch2:
-	$(call REMOVE,$(catch2_prefix))
+	$(call remove,$(catch2_prefix))
 
 # ==============================================================================
 # Lyra
