@@ -7,3 +7,6 @@
 [submodule "lib/isocline"]
 	path = lib/isocline
 	url = https://github.com/daanx/isocline
+[submodule "lib/msvc-wine"]
+	path = lib/msvc-wine
+	url = https://github.com/mstorsjo/msvc-wine

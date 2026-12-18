@@ -1,4 +1,14 @@
 # ==============================================================================
+# Init
+# ==============================================================================
+
+.PHONY: init-lib
+## Initialize the libraries. Part of ‘make init’
+init-lib:
+	git submodule $(ifeq $(V),,--quiet) init
+	git submodule $(ifeq $(V),,--quiet) update
+
+# ==============================================================================
 # isocline
 # ==============================================================================
 
@@ -92,11 +102,24 @@ reset-catch2:
 CPPFLAGS += -isystem $(lib_dir)/Lyra/include
 
 # ==============================================================================
-# Init
+# MSVC
 # ==============================================================================
 
-.PHONY: init-lib
-## Initialize the libraries. Part of ‘make init’
-init-lib:
-	git submodule $(ifeq $(V),,--quiet) init
-	git submodule $(ifeq $(V),,--quiet) update
+msvc_env := $(msvc_lib_dir)/bin/x64/msvcenv.sh
+
+.PHONY: msvc-wine
+## Prepare the MSVC standard library for Windows targets
+msvc-wine: $(msvc_env)
+
+$(msvc_env): $(msvc_wine_dir)/vsdownload.py $(msvc_wine_dir)/install.sh | $$(dir $$@)
+	cd "$(msvc_wine_dir)" && ./vsdownload.py --dest "$(abspath	\
+	$(msvc_lib_dir))" --accept-license
+	cd "$(msvc_wine_dir)" && ./install.sh "$(abspath $(msvc_lib_dir))"
+
+$(win_rel_target) $(win_deb_target) $(win_rel_objects) $(win_deb_objects) \
+$(isocline_win_obj): | $(msvc_env)
+
+.PHONY: reset-msvc
+## Remove the MSVC library
+reset-msvc:
+	$(call remove,$(msvc_lib_dir))

@@ -53,20 +53,22 @@ WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS	\
 win_rel_flags := $(rel_flags) $(WIN_CXXFLAGS)
 win_deb_flags := $(deb_flags) $(WIN_CXXFLAGS)
 
-win_env = BIN=~/msvc-sysroot/bin/x64 . ~/msvc-wine/msvcenv-native.sh &&
-
 # --- Files & directories ------------------------------------------------------
 
-src_dir     := src
-build_dir   := build
-test_dir    := tests
+src_dir   := src
+build_dir := build
+test_dir  := tests
+lib_dir   := lib
+
 rel_dir     := $(build_dir)/release
 deb_dir     := $(build_dir)/debug
 win_rel_dir := $(build_dir)/win
 win_deb_dir := $(build_dir)/win-debug
 
-lib_dir := lib
 build_lib_dir := $(build_dir)/$(lib_dir)
+
+msvc_lib_dir  := $(lib_dir)/msvc
+msvc_wine_dir := $(lib_dir)/msvc-wine
 
 cdb := compile_commands.json
 
@@ -94,7 +96,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug run-tests check,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug run-tests check win msvc-wine,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=line
 endif
 
@@ -179,6 +181,10 @@ endef
 
 define message
 printf '%-15s %s\n'
+endef
+
+define win_env
+BIN=$(msvc_lib_dir)/bin/x64 . "$(msvc_wine_dir)"/msvcenv-native.sh &&
 endef
 
 # --- Directories --------------------------------------------------------------
