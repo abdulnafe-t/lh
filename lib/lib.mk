@@ -5,8 +5,8 @@
 .PHONY: init-lib
 ## Initialize the libraries. Part of ‘make init’
 init-lib:
-	git submodule $(ifeq $(V),,--quiet) init
-	git submodule $(ifeq $(V),,--quiet) update
+	git submodule $(if $(V),,--quiet) init
+	git submodule $(if $(V),,--quiet) update
 
 # ==============================================================================
 # isocline
