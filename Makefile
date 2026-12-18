@@ -62,8 +62,8 @@ build_dir   := build
 test_dir    := tests
 rel_dir     := $(build_dir)/release
 deb_dir     := $(build_dir)/debug
-win_rel_dir := $(build_dir)/win32
-win_deb_dir := $(build_dir)/win32-debug
+win_rel_dir := $(build_dir)/win
+win_deb_dir := $(build_dir)/win-debug
 
 lib_dir := lib
 build_lib_dir := $(build_dir)/$(lib_dir)
@@ -198,14 +198,14 @@ $(rel_target): LDFLAGS += -s
 ## Build in debug mode
 debug: $(deb_target)
 
-.PHONY: win32
+.PHONY: win
 ## Cross-compile for 64-bit Windows
-win32: $(win_rel_target)
+win: $(win_rel_target)
 $(win_rel_target): comp_env = $(win_env)
 
-.PHONY: win32-debug
+.PHONY: win-debug
 ## Cross-compile for 64-bit Windows with debug symbols
-win32-debug: $(win_deb_target)
+win-debug: $(win_deb_target)
 $(win_deb_target): comp_env = $(win_env)
 
 $(foreach c,$(configs),$(eval $(call build,$(c))))

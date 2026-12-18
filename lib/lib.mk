@@ -9,8 +9,8 @@ isocline_include_dir := $(lib_dir)/isocline/include
 isocline_obj := $(isocline_prefix)/isocline.$(objext)
 isocline_lib := $(isocline_prefix)/libisocline.$(libext)
 
-isocline_win32_obj := $(isocline_prefix)/isocline-win32.$(win_objext)
-isocline_win32_lib := $(isocline_prefix)/isocline.$(win_libext)
+isocline_win_obj := $(isocline_prefix)/isocline-win.$(win_objext)
+isocline_win_lib := $(isocline_prefix)/isocline.$(win_libext)
 
 CPPFLAGS += -isystem $(isocline_include_dir)
 
@@ -18,11 +18,11 @@ LDLIBS += -L$(isocline_prefix)
 
 $(rel_target) $(deb_target) $(deb_test_target): $(isocline_lib)
 
-$(win_rel_target) $(win_deb_target): $(isocline_win32_lib)
+$(win_rel_target) $(win_deb_target): $(isocline_win_lib)
 
 .PHONY: isocline
 ## Compile isocline into a library object
-isocline: $(isocline_lib) $(isocline_win32_lib)
+isocline: $(isocline_lib) $(isocline_win_lib)
 
 $(isocline_obj): compiler = $(CC)
 $(isocline_obj): build_flags = -O3 -g0 -std=c99
@@ -33,18 +33,18 @@ $(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 $(isocline_lib): $(isocline_obj)
 	$(archive)
 
-$(isocline_win32_obj): compiler = $(CC)
-$(isocline_win32_obj): comp_env = $(win_env)
-$(isocline_win32_obj): build_flags = -O3 -std=c99 $(WIN_CXXFLAGS)
-$(isocline_win32_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
+$(isocline_win_obj): compiler = $(CC)
+$(isocline_win_obj): comp_env = $(win_env)
+$(isocline_win_obj): build_flags = -O3 -std=c99 $(WIN_CXXFLAGS)
+$(isocline_win_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 	$(compile)
 	$(postcompile)
 
-$(isocline_win32_lib): AR = llvm-ar --format=coff
-$(isocline_win32_lib): $(isocline_win32_obj)
+$(isocline_win_lib): AR = llvm-ar --format=coff
+$(isocline_win_lib): $(isocline_win_obj)
 	$(archive)
 
-include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win32_obj))))
+include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win_obj))))
 
 # ==============================================================================
 # Catch2
