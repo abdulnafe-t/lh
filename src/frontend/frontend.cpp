@@ -5,6 +5,7 @@
 #include "utils/utils.hpp"
 
 #include <format>
+#include <iostream>
 #include <isocline.h>
 #include <optional>
 #include <print>
@@ -66,7 +67,7 @@ namespace Frontend {
       }
 
       void print_error(std::string_view error_message) {
-            std::println(stderr, error_format, error_message);
+            std::println(std::cerr, error_format, error_message);
       }
 
       void print_message(std::string_view message) {
