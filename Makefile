@@ -6,7 +6,7 @@ TARGET_NAME := lh
 
 # --- Build configurations -----------------------------------------------------
 
-CONFIGS := DEB REL ASAN WIN_REL WIN_DEB
+CONFIGS := DEB REL WIN_REL WIN_DEB
 WIN_CONFIGS := $(filter WIN_%,$(CONFIGS))
 
 # --- Compiler settings --------------------------------------------------------
@@ -38,16 +38,14 @@ BASE_CXXFLAGS += -fdiagnostics-color=always
 endif
 
 REL_CXXFLAGS  ?= -O3 -DNDEBUG
-DEB_CXXFLAGS  ?= -O0 -DDEBUG -ggdb3
+DEB_CXXFLAGS ?= -O0 -DDEBUG -ggdb3 -fsanitize=address,undefined	\
+-fno-omit-frame-pointer -fno-sanitize-recover=all
 
 DEP_FLAGS = -MT "$@" -MMD -MP -MF "$(basename $@).Td"
 CDB_FLAGS = -MJ "$(basename $@).Tjson"
 
 REL_FLAGS := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 DEB_FLAGS := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
-
-ASAN_FLAGS := $(DEB_FLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer	\
--fno-sanitize-recover=all
 
 WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS	\
 -fms-runtime-lib=dll
@@ -64,7 +62,6 @@ BUILD_DIR := build
 TEST_DIR  := tests
 REL_DIR   := $(BUILD_DIR)/release
 DEB_DIR   := $(BUILD_DIR)/debug
-ASAN_DIR  := $(BUILD_DIR)/asan
 WIN_REL_DIR := $(BUILD_DIR)/win32
 WIN_DEB_DIR := $(BUILD_DIR)/win32-debug
 
@@ -97,7 +94,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug run-asan run-tests check,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug run-tests check,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=line
 endif
 
@@ -119,7 +116,7 @@ V :=
 
 .PHONY: all
 ## Build lh
-all: asan
+all: debug
 
 $(V).SILENT:
 
@@ -201,10 +198,6 @@ $(REL_TARGET): LDFLAGS += -s
 ## Build in debug mode
 debug: $(DEB_TARGET)
 
-.PHONY: asan
-## Build in debug mode with AddressSanitizer
-asan: $(ASAN_TARGET)
-
 .PHONY: win32
 ## Cross-compile for 64-bit Windows
 win32: $(WIN_REL_TARGET)
@@ -222,8 +215,8 @@ $(CDB):
 # --- Run ----------------------------------------------------------------------
 
 .PHONY: run
-## Equivalent to ‘make run-asan’
-run: run-asan
+## Equivalent to ‘make run-debug’
+run: run-debug
 
 .PHONY: run-release
 ## Run the release build; build it first if necessary
@@ -234,11 +227,6 @@ run-release: $(REL_TARGET)
 ## Run the debug build; build it first if necessary
 run-debug: $(DEB_TARGET)
 	"./$(DEB_TARGET)"
-
-.PHONY: run-asan
-## Run the AddressSanitizer build; build it first if necessary
-run-asan: $(ASAN_TARGET)
-	"./$(ASAN_TARGET)"
 
 # --- Install ------------------------------------------------------------------
 
@@ -260,18 +248,18 @@ uninstall:
 
 .PHONY: check
 ## Run static analysis, unit-tests and linting tools
-check: asan tidy cppcheck run-tests
+check: debug tidy cppcheck run-tests
 
 .PHONY: tidy
 ## Run clang-tidy
-tidy: asan
+tidy: debug
 	$(MESSAGE) "Analyzing with" "clang-tidy..."
 	run-clang-tidy -quiet -hide-progress -warnings-as-errors="*" $(SOURCES)
 	$(MESSAGE) "Analyzing with" "clang-tidy... done"
 
 .PHONY: tidy-diff
 ## Run clang-tidy only on staged changes
-tidy-diff: asan
+tidy-diff: debug
 	$(MESSAGE) "Analyzing with" "clang-tidy-diff..."
 	git diff --cached -U0 --diff-filter=ACMR |			\
 /usr/share/clang/clang-tidy-diff.py -p1 -quiet -warnings-as-errors="*"
@@ -279,7 +267,7 @@ tidy-diff: asan
 
 .PHONY: cppcheck
 ## Run cppcheck
-cppcheck: asan | .cppcheck/
+cppcheck: debug | .cppcheck/
 	$(MESSAGE) "Analyzing with" "cppcheck..."
 	cppcheck --project=$(CDB) --quiet --cppcheck-build-dir=.cppcheck	\
 --check-level=exhaustive --enable=all --suppress=missingIncludeSystem		\
@@ -294,7 +282,6 @@ cppcheck: asan | .cppcheck/
 clean:
 	$(call REMOVE,$(REL_DIR))
 	$(call REMOVE,$(DEB_DIR))
-	$(call REMOVE,$(ASAN_DIR))
 	$(call REMOVE,$(WIN_REL_DIR))
 	$(call REMOVE,$(WIN_DEB_DIR))
 	$(call REMOVE,$(CDB))

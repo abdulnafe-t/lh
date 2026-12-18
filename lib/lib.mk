@@ -16,8 +16,7 @@ CPPFLAGS += -isystem $(isocline_include_dir)
 
 LDLIBS += -L$(isocline_prefix)
 
-$(REL_TARGET) $(DEB_TARGET) $(ASAN_TARGET) $(DEB_TEST_TARGET)	\
-$(ASAN_TEST_TARGET): $(isocline_lib)
+$(REL_TARGET) $(DEB_TARGET) $(DEB_TEST_TARGET): $(isocline_lib)
 
 $(WIN_REL_TARGET) $(WIN_DEB_TARGET): $(isocline_win32_lib)
 
@@ -61,9 +60,8 @@ catch2_main_lib  := $(catch2_lib_dir)/libCatch2Main.a
 CPPFLAGS += -isystem $(catch2_prefix)/include
 
 $(DEB_TEST_OBJECTS):  $(catch2_lib) $(catch2_main_lib)
-$(ASAN_TEST_OBJECTS): $(catch2_lib) $(catch2_main_lib)
 
-$(DEB_TEST_TARGET) $(ASAN_TEST_TARGET): LDLIBS += -L$(catch2_lib_dir)
+$(DEB_TEST_TARGET): LDLIBS += -L$(catch2_lib_dir)
 
 .PHONY: catch2
 ## Compile Catch2 into library objects
