@@ -23,6 +23,11 @@ DB_IO::DB_IO(std::filesystem::path path)
 
       for (auto line {""s}; std::getline(in, line);)
             lines.push_back(line);
+
+      if (in.bad()) {
+            throw std::runtime_error {"DB_IO: failed reading "
+                                      + db_path.string()};
+      }
 }
 
 std::pair<std::string_view, std::size_t> DB_IO::read_random_line() const {
