@@ -7,8 +7,6 @@
 #include <utility>
 #include <vector>
 
-using namespace std::string_literals;
-
 class DB_IO {
 private:
       std::filesystem::path    db_path;

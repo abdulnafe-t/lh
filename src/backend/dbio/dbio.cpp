@@ -17,7 +17,7 @@ DB_IO::DB_IO(std::filesystem::path path)
       std::ifstream in {db_path};
 
       if (!in.is_open()) {
-            throw std::runtime_error {"DB_IO: no db found at "s
+            throw std::runtime_error {"DB_IO: no db found at "
                                       + db_path.string()};
       }
 
