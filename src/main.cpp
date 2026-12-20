@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) try {
 
             while (auto question {back.get_next_question()}) {
 
-                  const auto input {Frontend::get_input(question.value())};
+                  const auto input {Frontend::get_input(*question)};
 
                   if (input) {
                         Frontend::print_result(back.test_answer(*input));
