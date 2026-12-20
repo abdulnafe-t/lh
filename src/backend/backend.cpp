@@ -16,6 +16,11 @@
 Backend::Backend(const std::filesystem::path& path)
   : db {path} {
       question_format = Utils::split_line(db.read_first_line());
+
+      if (question_format.empty()) {
+            throw std::runtime_error {
+            "Backend::Backend(): db header is empty."};
+      }
 }
 
 std::optional<std::string_view> Backend::new_question() {

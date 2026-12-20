@@ -89,3 +89,10 @@ TEST_CASE("Backend::test_answer stores mistakes.") {
       CHECK(!back.test_answer("C").is_good_answer());
       CHECK(back.get_mistakes() == std::vector<std::string_view> {"A"});
 }
+
+TEST_CASE("Backend::Backend() throws on empty db headers.") {
+      Backend_Fixture fix;
+      fix.fake_db << "" << '\n' << "A	B	C" << '\n' << std::flush;
+
+      CHECK_THROWS(Backend {fix.db_path});
+}
