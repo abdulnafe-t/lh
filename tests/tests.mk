@@ -53,11 +53,11 @@ $(foreach c,$(test_configs),$(eval $(call build_test,$(c))))
 # --- Test ---------------------------------------------------------------------
 
 .PHONY: build-tests-debug
-## Build test suite without sanitizers
+## Build test suite
 build-tests-debug: $(deb_test_target)
 
 .PHONY: run-tests-debug
-## Run the test suite without sanitizers
+## Run the test suite
 run-tests-debug: $(deb_test_target)
 	"./$(deb_test_target)"
 
