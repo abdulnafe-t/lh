@@ -11,6 +11,9 @@
 #include <vector>
 
 namespace Utils {
+      using namespace std::string_literals;
+      using namespace std::string_view_literals;
+
       inline std::vector<std::string_view>
       split_line(std::string_view line, const std::string& delimiter = "\t") {
             return line
@@ -54,8 +57,8 @@ namespace Utils {
                                          .home_config_dir = ".config"};
 #endif
 
-            constexpr std::string_view db_dir {"lh"};
-            constexpr std::string_view db_subdir {"data"};
+            constexpr auto db_dir {"lh"sv};
+            constexpr auto db_subdir {"data"sv};
 
             std::vector<std::filesystem::path> to_search;
 
@@ -74,9 +77,9 @@ namespace Utils {
             }
 
             if (to_search.empty()) {
-                  throw std::runtime_error {
-                  std::string {"Utils::find_db: neither "} + platform.config_env
-                  + " nor " + platform.home_env + " is set."};
+                  throw std::runtime_error {"Utils::find_db: neither "s
+                                            + platform.config_env + " nor "
+                                            + platform.home_env + " is set."};
             }
 
             if (const auto it {
