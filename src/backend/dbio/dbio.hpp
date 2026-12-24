@@ -20,4 +20,6 @@ public:
       [[nodiscard]] std::string_view read_first_line() const;
 
       [[nodiscard]] std::size_t get_db_size() const;
+
+      friend class Backend;
 };

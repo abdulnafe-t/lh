@@ -7,20 +7,15 @@
 #include <filesystem>
 #include <format>
 #include <optional>
-#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
 
 Backend::Backend(const std::filesystem::path& path)
-  : db {path} {
-      round_format = Utils::split_line(db.read_first_line());
-
-      if (round_format.empty()) {
-            throw std::runtime_error {
-            "Backend::Backend(): db header is empty."};
-      }
+  : db {path}
+  , round_format {Utils::split_line(db.read_first_line())} {
+      throw_if_db_invalid();
 }
 
 std::optional<std::string_view> Backend::new_round() {
@@ -36,25 +31,12 @@ std::optional<std::string_view> Backend::new_round() {
             current_round            = Utils::split_line(random_line.first);
             current_round_line_index = random_line.second;
 
-            if (current_round.size() < round_format.size()) {
-                  throw std::length_error {
-                  std::format("Backend::new_round(): line {} ({}) appears too "
-                              "short relative to the db format ({}).",
-                              current_round_line_index,
-                              current_round
-                              | std::views::join_with(' ')
-                              | std::ranges::to<std::string>(),
-                              round_format
-                              | std::views::join_with(' ')
-                              | std::ranges::to<std::string>())};
-            }
-
             if (!std::ranges::contains(all_fetched_indices,
                                        current_round_line_index)) {
                   all_fetched_indices.push_back(current_round_line_index);
                   last_asked_question = 0;
 
-                  return get_word();
+                  return get_round_word();
             }
       }
 }
@@ -90,4 +72,27 @@ Results Backend::test_answer(std::string_view ans) {
       }
 
       return {current_round[last_asked_question], is_right};
+}
+
+void Backend::throw_if_db_invalid() const {
+      if (round_format.empty()) {
+            throw std::runtime_error {
+            "Backend::throw_if_db_invalid(): db header is empty."};
+      }
+
+      for (auto i {0UZ}; i < db.lines.size(); i++) {
+            const auto field_count {Utils::split_line(db.lines[i]).size()};
+
+            if (field_count == round_format.size()) {
+                  continue;
+            }
+
+            throw std::length_error {std::format(
+            "Backend::throw_if_db_invalid(): line {} ({}) "
+            "appears {} than the "
+            "header ({}).",
+            i, db.lines[i],
+            field_count < round_format.size() ? "shorter" : "longer",
+            round_format)};
+      }
 }

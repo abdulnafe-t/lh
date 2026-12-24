@@ -64,15 +64,20 @@ TEST_CASE("Repeated calls to Backend::new_round return non-null until the db "
 }
 
 TEST_CASE(
-"Backend::new_round throws when it detects an invalid line in the db") {
-      Backend_Fixture fix;
-      fix.fake_db << "One	Two	Three" << '\n'
-                  << "A	B" << '\n'
-                  << std::flush;
+"Backend::Backend() throws when it detects an invalid line in the db") {
+      Backend_Fixture too_short;
+      too_short.fake_db << "One	Two	Three" << '\n'
+                        << "A	B" << '\n'
+                        << std::flush;
 
-      Backend back {fix.db_path};
+      CHECK_THROWS(Backend {too_short.db_path});
 
-      CHECK_THROWS(back.new_round());
+      Backend_Fixture too_long;
+      too_long.fake_db << "One	Two	Three" << '\n'
+                       << "A	B	C	D" << '\n'
+                       << std::flush;
+
+      CHECK_THROWS(Backend {too_long.db_path});
 }
 
 TEST_CASE("Backend::test_answer stores mistakes.") {

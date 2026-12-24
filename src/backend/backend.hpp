@@ -24,6 +24,8 @@ private:
 
       void add_mistake(std::string_view word);
 
+      void throw_if_db_invalid() const;
+
 public:
       explicit Backend(const std::filesystem::path& path);
 
