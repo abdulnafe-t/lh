@@ -19,9 +19,9 @@ $(1)_test_dir     := $(test_build_dir)/$(notdir $($(1)_dir))
 $(1)_test_target  := $(test_build_dir)/$(notdir	\
 $($(1)_dir))/$(target_name)_tests
 $(1)_test_objects := $$(patsubst $(test_dir)/%.cpp,$(test_build_dir)/$(notdir	\
-$($(1)_dir))/%.o,$(test_src))
-$(1)_test_deps    := $$($(1)_test_objects:.o=.d)
-$(1)_test_sut     := $$(filter-out $($(1)_dir)/main.o,$$($(1)_objects))
+$($(1)_dir))/%.$($(1)_objext),$(test_src))
+$(1)_test_deps    := $$($(1)_test_objects:.$($(1)_objext)=.d)
+$(1)_test_sut     := $$(filter-out $($(1)_dir)/main.$($(1)_objext),$$($(1)_objects))
 endef
 
 define build_test
@@ -32,10 +32,10 @@ $(src_dirs) | $$$$(dir $$$$@)
 	$$(link)
 	$$(message) Linked "$$@"
 
-$($(1)_test_dir)/%.o: build_flags = $($(1)_flags)
-$($(1)_test_dir)/%.o: cdb_flags =
-$($(1)_test_dir)/%.o: CPPFLAGS += -I$(test_dir)
-$($(1)_test_dir)/%.o: $(test_dir)/%.cpp $($(1)_test_dir)/%.d Makefile	\
+$($(1)_test_dir)/%.$($(1)_objext): build_flags = $($(1)_flags)
+$($(1)_test_dir)/%.$($(1)_objext): cdb_flags =
+$($(1)_test_dir)/%.$($(1)_objext): CPPFLAGS += -I$(test_dir)
+$($(1)_test_dir)/%.$($(1)_objext): $(test_dir)/%.cpp $($(1)_test_dir)/%.d Makefile	\
 $(test_dir)/tests.mk | $$$$(dir $$$$@)
 	$$(compile)
 	$$(postcompile)
