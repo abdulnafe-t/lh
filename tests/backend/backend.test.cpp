@@ -40,8 +40,8 @@ TEST_CASE(
       Backend back {fix.db_path};
       CHECK(back.get_mistakes().empty());
 
-      back.new_question();
-      CHECK(back.get_word() == "A");
+      back.new_round();
+      CHECK(back.get_round_word() == "A");
 
       back.get_next_question();
       CHECK(back.test_answer("B").is_good_answer());
@@ -49,9 +49,8 @@ TEST_CASE(
       CHECK(back.get_mistakes().empty());
 }
 
-TEST_CASE(
-"Repeated calls to Backend::new_question return non-null until the db "
-"is exhausted, then they return null.") {
+TEST_CASE("Repeated calls to Backend::new_round return non-null until the db "
+          "is exhausted, then they return null.") {
       Backend_Fixture fix;
       fix.fake_db << "One	Two	Three" << '\n'
                   << "A	B	C" << '\n'
@@ -59,13 +58,13 @@ TEST_CASE(
 
       Backend back {fix.db_path};
 
-      CHECK(back.new_question());
-      CHECK(!back.new_question());
-      CHECK(!back.new_question());
+      CHECK(back.new_round());
+      CHECK(!back.new_round());
+      CHECK(!back.new_round());
 }
 
 TEST_CASE(
-"Backend::new_question throws when it detects an invalid line in the db") {
+"Backend::new_round throws when it detects an invalid line in the db") {
       Backend_Fixture fix;
       fix.fake_db << "One	Two	Three" << '\n'
                   << "A	B" << '\n'
@@ -73,7 +72,7 @@ TEST_CASE(
 
       Backend back {fix.db_path};
 
-      CHECK_THROWS(back.new_question());
+      CHECK_THROWS(back.new_round());
 }
 
 TEST_CASE("Backend::test_answer stores mistakes.") {
@@ -84,7 +83,7 @@ TEST_CASE("Backend::test_answer stores mistakes.") {
 
       Backend back {fix.db_path};
 
-      back.new_question();
+      back.new_round();
       back.get_next_question();
       CHECK(!back.test_answer("C").is_good_answer());
       CHECK(back.get_mistakes() == std::vector<std::string_view> {"A"});

@@ -15,15 +15,15 @@
 
 Backend::Backend(const std::filesystem::path& path)
   : db {path} {
-      question_format = Utils::split_line(db.read_first_line());
+      round_format = Utils::split_line(db.read_first_line());
 
-      if (question_format.empty()) {
+      if (round_format.empty()) {
             throw std::runtime_error {
             "Backend::Backend(): db header is empty."};
       }
 }
 
-std::optional<std::string_view> Backend::new_question() {
+std::optional<std::string_view> Backend::new_round() {
 
       if (all_fetched_indices.size() == db.get_db_size() - 1) {
             return std::nullopt;
@@ -33,25 +33,25 @@ std::optional<std::string_view> Backend::new_question() {
 
             const auto random_line {db.read_random_line()};
 
-            last_fetched_line       = Utils::split_line(random_line.first);
-            last_fetched_line_index = random_line.second;
+            current_round            = Utils::split_line(random_line.first);
+            current_round_line_index = random_line.second;
 
-            if (last_fetched_line.size() < question_format.size()) {
-                  throw std::length_error {std::format(
-                  "Backend::new_question(): line {} ({}) appears too "
-                  "short relative to the db format ({}).",
-                  last_fetched_line_index,
-                  last_fetched_line
-                  | std::views::join_with(' ')
-                  | std::ranges::to<std::string>(),
-                  question_format
-                  | std::views::join_with(' ')
-                  | std::ranges::to<std::string>())};
+            if (current_round.size() < round_format.size()) {
+                  throw std::length_error {
+                  std::format("Backend::new_round(): line {} ({}) appears too "
+                              "short relative to the db format ({}).",
+                              current_round_line_index,
+                              current_round
+                              | std::views::join_with(' ')
+                              | std::ranges::to<std::string>(),
+                              round_format
+                              | std::views::join_with(' ')
+                              | std::ranges::to<std::string>())};
             }
 
             if (!std::ranges::contains(all_fetched_indices,
-                                       last_fetched_line_index)) {
-                  all_fetched_indices.push_back(last_fetched_line_index);
+                                       current_round_line_index)) {
+                  all_fetched_indices.push_back(current_round_line_index);
                   last_asked_question = 0;
 
                   return get_word();
@@ -70,24 +70,24 @@ const std::vector<std::string_view>& Backend::get_mistakes() const {
 }
 
 std::optional<std::string_view> Backend::get_next_question() {
-      if (last_asked_question + 1 >= question_format.size()) {
+      if (last_asked_question + 1 >= round_format.size()) {
             return std::nullopt;
       }
 
-      return question_format[++last_asked_question];
+      return round_format[++last_asked_question];
 }
 
-std::string_view Backend::get_word() const {
-      return last_fetched_line[0];
+std::string_view Backend::get_round_word() const {
+      return current_round[0];
 }
 
 Results Backend::test_answer(std::string_view ans) {
       const auto is_right {std::ranges::contains(
-      Utils::split_line(last_fetched_line[last_asked_question], ","), ans)};
+      Utils::split_line(current_round[last_asked_question], ","), ans)};
 
       if (!is_right) {
-            add_mistake(last_fetched_line[0]);
+            add_mistake(current_round[0]);
       }
 
-      return {last_fetched_line[last_asked_question], is_right};
+      return {current_round[last_asked_question], is_right};
 }

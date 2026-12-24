@@ -60,12 +60,12 @@ int main(int argc, char* argv[]) try {
 
       for (auto i {1UZ}; i <= iterations; i++) {
 
-            if (!back.new_question()) {
+            if (!back.new_round()) {
                   Frontend::print_message(Frontend::exhausted_db_message);
                   break;
             }
 
-            Frontend::print_word(back.get_word());
+            Frontend::print_word(back.get_round_word());
 
             while (auto question {back.get_next_question()}) {
 
