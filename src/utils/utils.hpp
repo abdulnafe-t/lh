@@ -41,45 +41,33 @@ namespace Utils {
       inline std::filesystem::path find_db(std::string_view lang) {
             const auto file_name {std::string {lang} + ".txt"};
 
-            struct Platform {
-                  const char* config_env;
-                  const char* home_env;
-                  const char* home_config_dir;
-            };
-
-#ifdef _WIN32
-            constexpr Platform platform {.config_env      = "APPDATA",
-                                         .home_env        = "USERPROFILE",
-                                         .home_config_dir = "AppData\\Roaming"};
-#else
-            constexpr Platform platform {.config_env      = "XDG_CONFIG_HOME",
-                                         .home_env        = "HOME",
-                                         .home_config_dir = ".config"};
-#endif
+            constexpr auto config_env {"XDG_CONFIG_HOME"};
+            constexpr auto home_env {"HOME"};
 
             constexpr auto db_dir {"lh"sv};
             constexpr auto db_subdir {"data"sv};
 
             std::vector<std::filesystem::path> to_search;
 
-            if (const auto* config_dir {std::getenv(platform.config_env)};
+            if (const auto* config_dir {std::getenv(config_env)};
                 config_dir != nullptr && *config_dir != '\0') {
                   to_search.push_back(std::filesystem::path {config_dir}
                                       / db_dir / db_subdir / file_name);
             }
 
-            if (const auto* home {std::getenv(platform.home_env)};
+            if (const auto* home {std::getenv(home_env)};
                 home != nullptr && *home != '\0') {
+                  constexpr auto              home_config_dir {".config"};
                   const std::filesystem::path home_path {home};
-                  to_search.push_back(home_path / platform.home_config_dir
-                                      / db_dir / db_subdir / file_name);
+                  to_search.push_back(home_path / home_config_dir / db_dir
+                                      / db_subdir / file_name);
                   to_search.push_back(home_path / file_name);
             }
 
             if (to_search.empty()) {
                   throw std::runtime_error {"Utils::find_db: neither "s
-                                            + platform.config_env + " nor "
-                                            + platform.home_env + " is set."};
+                                            + config_env + " nor " + home_env
+                                            + " is set."};
             }
 
             if (const auto it {

@@ -6,8 +6,7 @@ target_name := lh
 
 # --- Build configurations -----------------------------------------------------
 
-configs     := deb rel win_rel win_deb
-win_configs := $(filter win_%,$(configs))
+configs := deb rel
 
 # --- Compiler settings --------------------------------------------------------
 
@@ -16,14 +15,10 @@ CC  := clang
 
 compiler := $(CXX)
 
-objext     := o
-libext     := a
-win_objext := obj
-win_libext := lib
-win_exeext := .exe
+objext := o
+libext := a
 
-$(foreach c,$(configs),$(eval $(c)_objext := \
-  $(if $(filter $(win_configs),$(c)),$(win_objext),$(objext))))
+$(foreach c,$(configs),$(eval $(c)_objext := $(objext)))
 
 LDFLAGS += -fuse-ld=lld
 LDLIBS  += -lisocline
@@ -47,12 +42,6 @@ cdb_flags = -MJ "$(basename $@).Tjson"
 rel_flags := $(BASE_CXXFLAGS) $(REL_CXXFLAGS) $(CXXFLAGS)
 deb_flags := $(BASE_CXXFLAGS) $(DEB_CXXFLAGS) $(CXXFLAGS)
 
-WIN_CXXFLAGS += --target=x86_64-windows-msvc -D_CRT_SECURE_NO_WARNINGS	\
--fms-runtime-lib=dll
-
-win_rel_flags := $(rel_flags) $(WIN_CXXFLAGS)
-win_deb_flags := $(deb_flags) $(WIN_CXXFLAGS)
-
 # --- Files & directories ------------------------------------------------------
 
 src_dir   := src
@@ -62,13 +51,8 @@ lib_dir   := lib
 
 rel_dir     := $(build_dir)/release
 deb_dir     := $(build_dir)/debug
-win_rel_dir := $(build_dir)/win
-win_deb_dir := $(build_dir)/win-debug
 
 build_lib_dir := $(build_dir)/$(lib_dir)
-
-msvc_lib_dir  := $(lib_dir)/msvc
-msvc_wine_dir := $(lib_dir)/msvc-wine
 
 cdb := compile_commands.json
 
@@ -87,8 +71,7 @@ $(1)_deps    := $$($(1)_objects:.$($(1)_objext)=.d)
 $(1)_cdbs    := $$($(1)_objects:.$($(1)_objext)=.json)
 endef
 
-$(foreach c,$(configs),$(eval $(call prepare,$(c),$(if $(filter	\
-  $(win_configs),$(c)),$(win_exeext)))))
+$(foreach c,$(configs),$(eval $(call prepare,$(c))))
 
 # --- Make flags ---------------------------------------------------------------
 
@@ -96,7 +79,7 @@ ifeq ($(filter -j% --jobs=%,$(MAKEFLAGS)),)
 MAKEFLAGS += --jobs=$(shell nproc)
 endif
 
-ifeq ($(filter run run-release run-debug run-tests check win msvc-wine,$(MAKECMDGOALS)),)
+ifeq ($(filter run run-release run-debug run-tests check,$(MAKECMDGOALS)),)
 MAKEFLAGS += --output-sync=line
 endif
 
@@ -136,18 +119,17 @@ $(message) Compiled "$@"
 endef
 
 define link
-$(comp_env) $(compiler) $(build_flags) $(LDFLAGS) -o "$@" $(filter %.o %.obj %.a %.lib,$^)	\
-$(LDLIBS)
+$(comp_env) $(compiler) $(build_flags) $(LDFLAGS) -o "$@" $(filter %.o %.a,$^) $(LDLIBS)
 endef
 
 define postlink
-sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                          \
-$(addsuffix .json,$(basename $(filter %.o %.obj,$^))) > "$(dir $@)"$(cdb)  && \
-$(message) Generated "$(dir $@)$(cdb)"                                     && \
-ln -fsr "$(dir $@)"$(cdb) .                                                && \
-$(message) "`tput bold`:: Top-level $(cdb) now points to"                     \
-"$(dir $@)$(cdb)`tput sgr0`"                                               && \
-touch "$@"                                                                 && \
+sed -e '1s/^/[\n/' -e '$$s/,$$/\n]/'                                    \
+$(addsuffix .json,$(basename $(filter %.o,$^))) > "$(dir $@)"$(cdb)  && \
+$(message) Generated "$(dir $@)$(cdb)"                               && \
+ln -fsr "$(dir $@)"$(cdb) .                                          && \
+$(message) "`tput bold`:: Top-level $(cdb) now points to"               \
+"$(dir $@)$(cdb)`tput sgr0`"                                         && \
+touch "$@"                                                           && \
 $(message) Linked "$@"
 endef
 
@@ -183,10 +165,6 @@ define message
 printf '%-15s %s\n'
 endef
 
-define win_env
-BIN=$(msvc_lib_dir)/bin/x64 . "$(msvc_wine_dir)"/msvcenv-native.sh &&
-endef
-
 # --- Directories --------------------------------------------------------------
 
 %/:
@@ -203,16 +181,6 @@ $(rel_target): LDFLAGS += -s
 .PHONY: debug
 ## Build in debug mode
 debug: $(deb_target)
-
-.PHONY: win
-## Cross-compile for 64-bit Windows
-win: $(win_rel_target)
-$(win_rel_target): comp_env = $(win_env)
-
-.PHONY: win-debug
-## Cross-compile for 64-bit Windows with debug symbols
-win-debug: $(win_deb_target)
-$(win_deb_target): comp_env = $(win_env)
 
 $(foreach c,$(configs),$(eval $(call build,$(c))))
 
@@ -288,8 +256,6 @@ cppcheck: debug | .cppcheck/
 clean:
 	$(call remove,$(rel_dir))
 	$(call remove,$(deb_dir))
-	$(call remove,$(win_rel_dir))
-	$(call remove,$(win_deb_dir))
 	$(call remove,$(cdb))
 
 .PHONY: distclean

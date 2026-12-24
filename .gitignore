@@ -1,7 +1,6 @@
 build/
 data/
 test-build/
-lib/msvc/
 .cache/
 .cppcheck/
 compile_commands.json

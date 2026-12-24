@@ -19,20 +19,15 @@ isocline_include_dir := $(lib_dir)/isocline/include
 isocline_obj := $(isocline_prefix)/isocline.$(objext)
 isocline_lib := $(isocline_prefix)/libisocline.$(libext)
 
-isocline_win_obj := $(isocline_prefix)/isocline-win.$(win_objext)
-isocline_win_lib := $(isocline_prefix)/isocline.$(win_libext)
-
 CPPFLAGS += -isystem $(isocline_include_dir)
 
 LDLIBS += -L$(isocline_prefix)
 
 $(rel_target) $(deb_target) $(deb_test_target): $(isocline_lib)
 
-$(win_rel_target) $(win_deb_target): $(isocline_win_lib)
-
 .PHONY: isocline
 ## Compile isocline into a library object
-isocline: $(isocline_lib) $(isocline_win_lib)
+isocline: $(isocline_lib)
 
 $(isocline_obj): compiler = $(CC)
 $(isocline_obj): build_flags = -O3 -g0 -std=c99
@@ -43,18 +38,7 @@ $(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
 $(isocline_lib): $(isocline_obj)
 	$(archive)
 
-$(isocline_win_obj): compiler = $(CC)
-$(isocline_win_obj): comp_env = $(win_env)
-$(isocline_win_obj): build_flags = -O3 -std=c99 $(WIN_CXXFLAGS)
-$(isocline_win_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
-	$(compile)
-	$(postcompile)
-
-$(isocline_win_lib): AR = llvm-ar --format=coff
-$(isocline_win_lib): $(isocline_win_obj)
-	$(archive)
-
-include $(wildcard $(addsuffix .d,$(basename $(isocline_obj) $(isocline_win_obj))))
+include $(wildcard $(addsuffix .d,$(basename $(isocline_obj))))
 
 # ==============================================================================
 # Catch2
@@ -100,26 +84,3 @@ reset-catch2:
 # ==============================================================================
 
 CPPFLAGS += -isystem $(lib_dir)/Lyra/include
-
-# ==============================================================================
-# MSVC
-# ==============================================================================
-
-msvc_env := $(msvc_lib_dir)/bin/x64/msvcenv.sh
-
-.PHONY: msvc-wine
-## Prepare the MSVC standard library for Windows targets
-msvc-wine: $(msvc_env)
-
-$(msvc_env): $(msvc_wine_dir)/vsdownload.py $(msvc_wine_dir)/install.sh | $$(dir $$@)
-	cd "$(msvc_wine_dir)" && ./vsdownload.py --dest "$(abspath	\
-	$(msvc_lib_dir))" --accept-license
-	cd "$(msvc_wine_dir)" && ./install.sh "$(abspath $(msvc_lib_dir))"
-
-$(win_rel_target) $(win_deb_target) $(win_rel_objects) $(win_deb_objects) \
-$(isocline_win_obj): | $(msvc_env)
-
-.PHONY: reset-msvc
-## Remove the MSVC library
-reset-msvc:
-	$(call remove,$(msvc_lib_dir))
