@@ -1,5 +1,6 @@
 #include "backend/backend.hpp"
 
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +46,8 @@ TEST_CASE(
 
       back.get_next_question();
       CHECK(back.test_answer("B").is_good_answer());
+      CHECK(back.get_next_question() == "Three");
+      CHECK(!back.get_next_question());
 
       CHECK(back.get_mistakes().empty());
 }
@@ -84,14 +87,19 @@ TEST_CASE("Backend::test_answer stores mistakes.") {
       Backend_Fixture fix;
       fix.fake_db << "One	Two	Three" << '\n'
                   << "A	B	C" << '\n'
+                  << "D	E	F" << '\n'
                   << std::flush;
 
       Backend back {fix.db_path};
 
-      back.new_round();
-      back.get_next_question();
-      CHECK(!back.test_answer("C").is_good_answer());
-      CHECK(back.get_mistakes() == std::vector<std::string_view> {"A"});
+      for (auto i {0UZ}; i < 2; i++) {
+            back.new_round();
+            back.get_next_question();
+            CHECK(!back.test_answer("wrong").is_good_answer());
+      }
+
+      CHECK(std::ranges::contains(back.get_mistakes(), "A"));
+      CHECK(std::ranges::contains(back.get_mistakes(), "D"));
 }
 
 TEST_CASE("Backend::Backend() throws on empty db headers.") {
@@ -99,4 +107,25 @@ TEST_CASE("Backend::Backend() throws on empty db headers.") {
       fix.fake_db << "" << '\n' << "A	B	C" << '\n' << std::flush;
 
       CHECK_THROWS(Backend {fix.db_path});
+}
+
+TEST_CASE("Backend::new_round skips lines that were already fetched.") {
+      Backend_Fixture fix;
+      fix.fake_db << "One	Two" << '\n'
+                  << "A	B" << '\n'
+                  << "C	D" << '\n'
+                  << std::flush;
+
+      Backend back {fix.db_path};
+
+      const auto first_round {back.new_round()};
+      const auto second_round {back.new_round()};
+
+      REQUIRE(first_round.has_value());
+      REQUIRE(second_round.has_value());
+
+      if (first_round.has_value() && second_round.has_value()) {
+            CHECK(*first_round != *second_round);
+      }
+      CHECK(!back.new_round());
 }
