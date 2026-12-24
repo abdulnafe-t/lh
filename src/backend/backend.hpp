@@ -26,6 +26,12 @@ private:
 public:
       explicit Backend(const std::filesystem::path& path);
 
+      ~Backend()                                     = default;
+      Backend(Backend& other)                        = delete;
+      Backend operator = (Backend& other)            = delete;
+      Backend(Backend&& other) noexcept              = default;
+      Backend& operator = (Backend&& other) noexcept = default;
+
       std::optional<std::string_view> new_question();
 
       std::optional<std::string_view> get_next_question();
