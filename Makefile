@@ -21,7 +21,6 @@ libext := a
 $(foreach c,$(configs),$(eval $(c)_objext := $(objext)))
 
 LDFLAGS += -fuse-ld=lld
-LDLIBS  += -llinenoise
 
 CPPFLAGS += -I$(src_dir)
 

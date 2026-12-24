@@ -19,8 +19,6 @@ linenoise_lib := $(linenoise_prefix)/liblinenoise.$(libext)
 
 CPPFLAGS += -isystem $(lib_dir)
 
-LDLIBS += -L$(linenoise_prefix)
-
 $(deb_test_target) $(deb_target) $(rel_target): $(linenoise_lib)
 
 .PHONY: linenoise
