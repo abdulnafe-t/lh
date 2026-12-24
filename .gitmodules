@@ -4,6 +4,6 @@
 [submodule "lib/Lyra"]
 	path = lib/Lyra
 	url = https://github.com/bfgroup/Lyra
-[submodule "lib/isocline"]
-	path = lib/isocline
-	url = https://github.com/daanx/isocline
+[submodule "lib/linenoise"]
+	path = lib/linenoise
+	url = https://github.com/antirez/linenoise

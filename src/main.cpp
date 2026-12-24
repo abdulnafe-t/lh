@@ -6,7 +6,6 @@
 #include <exception>
 #include <filesystem>
 #include <iostream>
-#include <isocline.h>
 #include <lyra/lyra.hpp>
 #include <string>
 #include <string_view>
@@ -58,9 +57,6 @@ int main(int argc, char* argv[]) try {
       }
 
       Backend back {path};
-
-      ic_set_history(nullptr, -1);
-      ic_set_default_completer(nullptr, nullptr);
 
       for (auto i {1UZ}; i <= iterations; i++) {
 

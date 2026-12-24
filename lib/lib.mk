@@ -9,36 +9,34 @@ init-lib:
 	git submodule $(if $(V),,--quiet) update
 
 # ==============================================================================
-# isocline
+# linenoise
 # ==============================================================================
 
-isocline_prefix := $(build_dir)/lib/isocline
+linenoise_prefix := $(build_dir)/lib/linenoise
 
-isocline_include_dir := $(lib_dir)/isocline/include
+linenoise_obj := $(linenoise_prefix)/linenoise.$(objext)
+linenoise_lib := $(linenoise_prefix)/liblinenoise.$(libext)
 
-isocline_obj := $(isocline_prefix)/isocline.$(objext)
-isocline_lib := $(isocline_prefix)/libisocline.$(libext)
+CPPFLAGS += -isystem $(lib_dir)
 
-CPPFLAGS += -isystem $(isocline_include_dir)
+LDLIBS += -L$(linenoise_prefix)
 
-LDLIBS += -L$(isocline_prefix)
+$(deb_test_target) $(deb_target) $(rel_target): $(linenoise_lib)
 
-$(rel_target) $(deb_target) $(deb_test_target): $(isocline_lib)
+.PHONY: linenoise
+## Compile linenoise into a library object
+linenoise: $(linenoise_lib)
 
-.PHONY: isocline
-## Compile isocline into a library object
-isocline: $(isocline_lib)
+$(linenoise_lib): $(linenoise_obj)
+	$(archive)
 
-$(isocline_obj): compiler = $(CC)
-$(isocline_obj): build_flags = -O3 -g0 -std=c99
-$(isocline_obj): $(lib_dir)/isocline/src/isocline.c | $$(dir $$@)
+$(linenoise_obj): compiler = $(CC)
+$(linenoise_obj): build_flags = -Wall -Wextra -O3 -g0 -std=gnu99
+$(linenoise_obj): $(lib_dir)/linenoise/linenoise.c | $$(dir $$@)
 	$(compile)
 	$(postcompile)
 
-$(isocline_lib): $(isocline_obj)
-	$(archive)
-
-include $(wildcard $(addsuffix .d,$(basename $(isocline_obj))))
+include $(wildcard $(linenoise_obj:.o=.d))
 
 # ==============================================================================
 # Catch2
